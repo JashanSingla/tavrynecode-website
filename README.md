@@ -62,8 +62,10 @@ src/
   styles.css       Full visual system and responsive rules
 public/
   fonts/                Self-hosted Manrope and JetBrains Mono
-  favicon.svg           Site mark and favicon (native-core hexagon)
+  favicon.svg           Site mark and favicon (orbital core)
   favicon.ico           16/32/48 fallback
+  favicon-16.png        16px PNG fallback
+  favicon-32.png        32px PNG fallback
   apple-touch-icon.png  Opaque 180px iOS icon
   icon-192.png          Android/PWA icon
   icon-512.png          High-resolution PWA icon
@@ -75,9 +77,9 @@ docs/
 
 ## Favicon
 
-`public/favicon.svg` is the site's original symbol mark: a safety-orange hexagon core around an Obsidian-green prompt chevron, set on the graphite ground. It is drawn on a 32×32 viewBox with four shapes, no gradients and no letterforms, and stays legible at 16×16. The header and footer use the same mark (`public/tavryne.svg`).
+`public/favicon.svg` is the supplied orbital mark: three warm-orange arcs around a bone hexagonal core on the graphite tile. The SVG keeps the supplied gradient artwork and drops only the embedded provenance metadata. The header and footer use the same mark (`public/tavryne.svg`).
 
-The package follows the favicon-gen skill: `favicon.ico` with 16, 32 and 48px frames, an opaque 180px `apple-touch-icon.png`, full-bleed 192px and 512px icons for Android/PWA, and `site.webmanifest`. The manifest icons use a solid graphite ground so Android's adaptive mask has no transparent gaps.
+The package follows the favicon-gen skill: `favicon.ico` with 16, 32 and 48px frames, 16px and 32px PNG fallbacks, an opaque 180px `apple-touch-icon.png`, 192px and 512px icons for Android/PWA, and `site.webmanifest`. The Apple touch icon is a full-bleed 180px cut so iOS renders a solid tile instead of a black square; the manifest background is graphite.
 
 ## Editor UI reference
 
