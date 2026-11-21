@@ -27,21 +27,26 @@ export function Hero() {
         </p>
 
         <h1 id="hero-title" data-enter="2">
-          The <span className="hero__size">{portableSize}</span>
+          The <span className="hero__size">{portableSize}</span> editor.
           <br />
-          native code editor.
+          Rust, not Electron.
         </h1>
 
         <p className="hero__sub" data-enter="3">
-          A Rust code editor in a single binary. No Electron, no Chromium, no runtime. The portable
-          Windows build is {portableSize}.
+          A native code editor in a single binary.
+          <br />
+          No Chromium, no Node, no runtime.
         </p>
 
         <div className="hero__actions" data-enter="4">
           <a className="btn btn--primary" href={downloadHref}>
             <DownloadIcon size={17} />
             <span>{downloadLabel}</span>
-            {downloadSize && <span className="btn__meta">{downloadSize}</span>}
+            {downloadSize && (
+              <span className="btn__meta" aria-hidden="true">
+                {downloadSize}
+              </span>
+            )}
           </a>
           <a
             className="btn btn--ghost"

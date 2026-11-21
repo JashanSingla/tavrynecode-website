@@ -45,7 +45,7 @@ export function Nav() {
 
   return (
     <header className="nav" data-open={open ? 'true' : 'false'}>
-      <div className="shell shell--wide nav__inner">
+      <div className="shell nav__inner">
         <a className="nav__brand" href="#top" aria-label="Tavryne Code home">
           <Logo size={26} />
           <span className="nav__name">

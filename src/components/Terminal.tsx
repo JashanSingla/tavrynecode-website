@@ -37,7 +37,7 @@ export function Terminal() {
                 <span aria-hidden="true">01</span>
                 <p>
                   <strong>Tabs for terminal, problems and output.</strong> Keep the build output
-                  where you can see it.
+                  visible.
                 </p>
               </li>
               <li className="terminal__fact">

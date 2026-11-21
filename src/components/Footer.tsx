@@ -52,7 +52,9 @@ export function Footer() {
               <DownloadIcon size={16} />
               <span>{downloadLabel}</span>
               {downloads?.primary.size && (
-                <span className="btn__meta">{downloads.primary.size}</span>
+                <span className="btn__meta" aria-hidden="true">
+                  {downloads.primary.size}
+                </span>
               )}
             </a>
             <a className="btn btn--ghost" href={LINKS.repo} target="_blank" rel="noreferrer">

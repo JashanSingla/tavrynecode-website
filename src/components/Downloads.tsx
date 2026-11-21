@@ -32,6 +32,14 @@ export function Downloads() {
       }).format(new Date(release.publishedAt))
     : ''
   const detected = platform === 'other' ? null : getPlatformDownloads(release, platform)
+  const downloadLabel =
+    platform === 'other' ? 'View release downloads' : `Download for ${PLATFORM_META[platform].name}`
+  const warning =
+    platform === 'windows'
+      ? 'The Windows build is not code-signed. If Windows shows a SmartScreen warning, verify the '
+      : platform === 'macos'
+        ? 'The macOS build is not notarized. If macOS blocks the app, verify the '
+        : 'The Windows builds are not code-signed and the macOS build is not notarized. Verify the '
 
   return (
     <section className="section downloads" id="download" aria-labelledby="download-title">
@@ -61,12 +69,19 @@ export function Downloads() {
             </span>
             <div>
               <p className="download-cta__label">
-                {platform === 'other' ? 'Choose a build' : 'Your platform'}
+                {platform === 'other' ? 'Choose a build' : 'Your OS'}
               </p>
               <h3>
-                {platform === 'other'
-                  ? 'Windows, macOS and Linux'
-                  : `${PLATFORM_META[platform].name} · ${PLATFORM_META[platform].requirement}`}
+                {platform === 'other' ? (
+                  'Windows, macOS and Linux'
+                ) : (
+                  <>
+                    {PLATFORM_META[platform].name}
+                    <span className="download-cta__requirement">
+                      {PLATFORM_META[platform].requirement}
+                    </span>
+                  </>
+                )}
               </h3>
             </div>
           </div>
@@ -79,9 +94,11 @@ export function Downloads() {
               rel="noreferrer"
             >
               <DownloadIcon size={17} />
-              <span>{detected ? detected.primary.label : 'View release downloads'}</span>
+              <span>{downloadLabel}</span>
               {detected?.primary.size && (
-                <span className="btn__meta">{detected.primary.size}</span>
+                <span className="btn__meta" aria-hidden="true">
+                  {detected.primary.size}
+                </span>
               )}
             </a>
             {detected?.alternates.map((alternate) => (
@@ -127,7 +144,7 @@ export function Downloads() {
                     <span>
                       {PLATFORM_META[id].name} · {PLATFORM_META[id].requirement}
                     </span>
-                    {current && <span className="dl-table__you">Your platform</span>}
+                    {current && <span className="dl-table__you">Your OS</span>}
                   </th>
                 </tr>
                 {rows.map(({ label, asset }) => (
@@ -136,7 +153,12 @@ export function Downloads() {
                     <td className="dl-table__file">{asset.name}</td>
                     <td className="dl-table__size">{formatBytes(asset.size)}</td>
                     <td className="dl-table__action">
-                      <a href={asset.url} target="_blank" rel="noreferrer">
+                      <a
+                        href={asset.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Download ${PLATFORM_META[id].name} ${label}`}
+                      >
                         Download <ArrowUpRight size={13} />
                       </a>
                     </td>
@@ -152,8 +174,7 @@ export function Downloads() {
             !
           </span>
           <p>
-            <strong>Unsigned builds.</strong> The Windows builds are not code-signed and the macOS
-            build is not notarized. If your OS warns, verify the{' '}
+            <strong>Unsigned builds.</strong> {warning}
             <a href={checksums} target="_blank" rel="noreferrer">
               SHA-256 checksum
             </a>{' '}
