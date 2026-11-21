@@ -69,7 +69,7 @@ docs/
 
 ## Editor UI reference
 
-`docs/hero-editor/hero-editor.png` is the full 1180 × 600 editor window used by the hero, captured at 1× from the live component. The source of truth is `src/components/EditorWindow.tsx` for structure and `src/styles.css` for the editor styles. The reference exists so the same interface can be recreated in the native Rust/egui application without reverse-engineering the marketing page.
+`docs/hero-editor/hero-editor.png` is the full 1180 × 600 editor window used by the hero, captured at 1× from the live component. The source of truth is `src/components/EditorWindow.tsx` for structure and `src/styles.css` for the editor styles. The folder also contains a self-contained HTML reference, `tokens.json`, `icons.svg`, and a non-compiled `egui-reference.rs` skeleton. The reference exists so the same interface can be recreated in the native Rust/egui application without reverse-engineering the marketing page.
 
 ## Fonts
 
