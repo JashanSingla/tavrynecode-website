@@ -40,7 +40,7 @@ Orange is reserved for action and state. It is not used as a decorative wash. Th
 
 ## Components
 
-- **Mark**: the header and footer use the product's real T/cursor mark (`public/tavryne.svg`). The browser icon (`public/favicon.svg`) is the site-themed cut of the same geometry: graphite tile, safety-orange T, Obsidian-green block cursor. Raster fallbacks and a maskable manifest icon are generated from the same 128-unit grid.
+- **Mark**: a safety-orange hexagon core around an Obsidian-green prompt chevron, on a graphite tile. The hexagon reads as a native binary/core; the chevron is the editor prompt. The header and footer use the mark (`public/tavryne.svg`), and the browser icon (`public/favicon.svg`) is the same geometry on a 32-unit grid. It uses four shapes, no gradients and no letterforms, and stays legible at 16×16. Raster fallbacks, the Apple touch icon and the Android/PWA icons are generated from the same vector.
 - **Buttons**: one pill geometry. `48px` default and large, `40px` compact, all with a 14px label. Primary is orange fill; ghost is a 1px outline. The size suffix is `aria-hidden` so the accessible name stays the action.
 - **Download rows**: build, platform and size are separate columns on wide screens; on mobile each row becomes a two-column layout with the file name hidden and the action pinned right.
 - **Platform card**: the detected OS is stated only after desktop detection succeeds. Phones, tablets, iPadOS and ChromeOS get “Choose a build” rather than a guessed installer.

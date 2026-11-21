@@ -61,21 +61,23 @@ src/
   release.tsx      GitHub release fetching and fallback data
   styles.css       Full visual system and responsive rules
 public/
-  fonts/           Self-hosted Manrope and JetBrains Mono
-  favicon.svg      Site favicon (graphite + safety-orange T)
-  favicon.ico      16/32/48 fallback
-  favicon-*.png    Raster sizes, Apple touch icon and maskable icon
-  site.webmanifest Browser icon metadata
-  tavryne.svg      Product/package mark used by the header and footer
+  fonts/                Self-hosted Manrope and JetBrains Mono
+  favicon.svg           Site mark and favicon (native-core hexagon)
+  favicon.ico           16/32/48 fallback
+  apple-touch-icon.png  Opaque 180px iOS icon
+  icon-192.png          Android/PWA icon
+  icon-512.png          High-resolution PWA icon
+  site.webmanifest      Browser icon metadata
+  tavryne.svg           Site mark used by the header and footer
 docs/
   hero-editor/     Full editor-window reference for the hero UI
 ```
 
 ## Favicon
 
-`public/favicon.svg` re-cuts the product's T/cursor mark in the site palette: `#18191b` graphite, `#ff4a1f` safety orange, and the Obsidian theme's `#a8d08d` block cursor. The header and footer keep the real product mark (`public/tavryne.svg`).
+`public/favicon.svg` is the site's original symbol mark: a safety-orange hexagon core around an Obsidian-green prompt chevron, set on the graphite ground. It is drawn on a 32×32 viewBox with four shapes, no gradients and no letterforms, and stays legible at 16×16. The header and footer use the same mark (`public/tavryne.svg`).
 
-The SVG ships with a multi-size `favicon.ico`, 16/32/48/192/512 PNGs, an opaque 180px Apple touch icon, a full-bleed maskable 512px icon, and `site.webmanifest`.
+The package follows the favicon-gen skill: `favicon.ico` with 16, 32 and 48px frames, an opaque 180px `apple-touch-icon.png`, full-bleed 192px and 512px icons for Android/PWA, and `site.webmanifest`. The manifest icons use a solid graphite ground so Android's adaptive mask has no transparent gaps.
 
 ## Editor UI reference
 

@@ -1,13 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Tavryne Code">
-  <defs>
-    <linearGradient id="tavryne-accent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#9875FF"/>
-      <stop offset="1" stop-color="#6D8DFF"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="28" fill="#101114"/>
-  <rect x="1" y="1" width="126" height="126" rx="27" fill="none" stroke="#282B32" stroke-width="2"/>
-  <path d="M30 36h68v14H72v46H56V50H30z" fill="url(#tavryne-accent)"/>
-  <path d="M84 68h14v28H84z" fill="#6D8DFF" opacity="0.75"/>
-  <circle cx="96" cy="96" r="7" fill="#65C995"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Tavryne Code">
+  <title>Tavryne Code</title>
+  <desc>Graphite tile with a safety-orange hexagon core and an Obsidian-green prompt chevron.</desc>
+  <rect width="32" height="32" rx="7" fill="#18191b"/>
+  <rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="none" stroke="#2a2c30"/>
+  <polygon points="16 4.4 26 9.8 26 22.2 16 27.6 6 22.2 6 9.8" fill="none" stroke="#ff4a1f" stroke-width="3" stroke-linejoin="miter"/>
+  <path d="M13.2 10.8 20.8 16 13.2 21.2" fill="none" stroke="#a8d08d" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/>
 </svg>
