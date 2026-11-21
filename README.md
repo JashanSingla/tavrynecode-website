@@ -62,10 +62,20 @@ src/
   styles.css       Full visual system and responsive rules
 public/
   fonts/           Self-hosted Manrope and JetBrains Mono
-  tavryne.svg      Product mark
+  favicon.svg      Site favicon (graphite + safety-orange T)
+  favicon.ico      16/32/48 fallback
+  favicon-*.png    Raster sizes, Apple touch icon and maskable icon
+  site.webmanifest Browser icon metadata
+  tavryne.svg      Product/package mark used by the header and footer
 docs/
   hero-editor/     Full editor-window reference for the hero UI
 ```
+
+## Favicon
+
+`public/favicon.svg` re-cuts the product's T/cursor mark in the site palette: `#18191b` graphite, `#ff4a1f` safety orange, and the Obsidian theme's `#a8d08d` block cursor. The header and footer keep the real product mark (`public/tavryne.svg`).
+
+The SVG ships with a multi-size `favicon.ico`, 16/32/48/192/512 PNGs, an opaque 180px Apple touch icon, a full-bleed maskable 512px icon, and `site.webmanifest`.
 
 ## Editor UI reference
 
