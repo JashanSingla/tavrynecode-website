@@ -68,8 +68,9 @@ export function CodeRun() {
               Run the file you are editing.
             </h2>
             <p className="lede">
-              CodeRun installs on first use, verified against the release checksum. Run saves the
-              active file and executes it in the integrated terminal.
+              CodeRun is Tavryne Code's built-in run integration. It installs on first use,
+              verified against the release checksum. Run saves the active file and executes it in
+              the integrated terminal.
             </p>
           </div>
         </div>

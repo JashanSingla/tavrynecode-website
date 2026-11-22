@@ -32,11 +32,12 @@ export function Editing() {
           <p className="label">02 / Editing</p>
           <div className="section-head__body">
             <h2 className="h2" id="editing-title">
-              A full editing surface.
+              A fast code editor with a full editing surface.
             </h2>
             <p className="lede">
               Rope-backed buffers, multiple cursors, split panes and find across the workspace.
-              The parts you use all day are written in Rust.
+              Tavryne Code keeps the parts you use all day in Rust, so the editing surface stays
+              fast without a browser engine.
             </p>
           </div>
         </div>

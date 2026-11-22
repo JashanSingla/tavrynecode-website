@@ -12,6 +12,7 @@ const COLUMNS = [
       { label: 'Terminal', href: '#terminal' },
       { label: 'Themes', href: '#themes' },
       { label: 'Download', href: '#download' },
+      { label: 'FAQ', href: '#faq' },
     ],
   },
   {
@@ -20,6 +21,7 @@ const COLUMNS = [
       { label: 'GitHub', href: LINKS.repo },
       { label: 'Releases', href: LINKS.releases },
       { label: 'Documentation', href: LINKS.docs },
+      { label: 'LLM summary', href: '/llms.txt' },
       { label: 'License', href: LINKS.license },
     ],
   },
@@ -70,7 +72,10 @@ export function Footer() {
               <Logo size={30} />
               <span>Tavryne Code</span>
             </a>
-            <p>A native Rust code editor for Windows, macOS and Linux. MIT licensed.</p>
+            <p>
+              A lightweight native code editor for Windows, macOS and Linux. Written in Rust. MIT
+              licensed.
+            </p>
             <a
               className="footer__github"
               href={LINKS.repo}
@@ -105,7 +110,7 @@ export function Footer() {
 
         <div className="footer__bottom">
           <span>
-            Tavryne Code · MIT licensed · {release.tag}
+            Tavryne Code · TavryneCode · MIT licensed · {release.tag}
           </span>
           <span>Interface previews are illustrative.</span>
           <a href="#top">Back to top</a>

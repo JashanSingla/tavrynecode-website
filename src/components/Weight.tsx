@@ -53,12 +53,13 @@ export function Weight() {
           <p className="label">01 / Weight</p>
           <div className="section-head__body">
             <h2 className="h2" id="weight-title">
-              The editor is the executable.
+              A lightweight code editor that is the executable.
             </h2>
             <p className="lede">
-              No browser engine underneath, no JavaScript runtime to boot, no package manager to
-              satisfy. The editor, terminal, syntax engine, formatter and run integration ship as
-              one native binary.
+              Tavryne Code is a native Rust code editor and a lightweight VS Code alternative for
+              developers who want a portable code editor in one binary instead of a browser engine.
+              No Electron, no Chromium, no Node.js, no package manager to satisfy. The editor,
+              terminal, syntax engine, formatter and run integration ship together.
             </p>
           </div>
         </div>

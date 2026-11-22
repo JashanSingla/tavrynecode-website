@@ -1,12 +1,16 @@
 {
+  "id": "/",
   "name": "Tavryne Code",
   "short_name": "Tavryne",
-  "description": "A native Rust code editor in a single binary.",
+  "description": "Tavryne Code is a lightweight native code editor written in Rust. A tiny single binary for Windows, macOS and Linux with no Electron, Chromium or Node.js.",
   "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "browser",
+  "orientation": "any",
   "background_color": "#18191b",
   "theme_color": "#18191b",
+  "categories": ["developer", "productivity", "utilities"],
   "icons": [
     {
       "src": "/icon-192.png",

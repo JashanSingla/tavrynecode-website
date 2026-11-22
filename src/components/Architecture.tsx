@@ -35,10 +35,10 @@ export function Architecture() {
               No browser engine underneath.
             </h2>
             <p className="lede">
-              The UI depends on the app core. The core depends on the engines. The editor,
-              buffer, syntax, formatter, filesystem, terminal, theme, config, commands and CodeRun
-              crates never import egui. Dependencies point down; rendering never leaks into the
-              engines.
+              Tavryne Code is a pure Rust code editor built as a stack of focused crates. The UI
+              depends on the app core. The core depends on the engines. The editor, buffer, syntax,
+              formatter, filesystem, terminal, theme, config, commands and CodeRun crates never
+              import egui. Dependencies point down; rendering never leaks into the engines.
             </p>
           </div>
         </div>

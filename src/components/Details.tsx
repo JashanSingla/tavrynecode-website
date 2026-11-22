@@ -9,11 +9,11 @@ export function Details() {
           <p className="label">03 / Details</p>
           <div className="section-head__body">
             <h2 className="h2" id="details-title">
-              A small binary with a full toolkit.
+              A native code editor with a full toolkit.
             </h2>
             <p className="lede">
-              The rest of the editor is in the same download: language support, formatting,
-              configuration and the parts that make a project feel like a project.
+              Tavryne Code keeps the rest of the editor in the same download: language support,
+              formatting, configuration and the parts that make a project feel like a project.
             </p>
           </div>
         </div>

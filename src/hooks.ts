@@ -40,9 +40,14 @@ function detectPlatform(): PlatformChoice {
 }
 
 export function usePlatform(): PlatformChoice {
-  // Detect during the first render so the page never labels a build as "yours"
-  // before the operating system is known.
-  const [platform] = useState<PlatformChoice>(detectPlatform)
+  // Start platform-neutral so server-rendered HTML hydrates without a mismatch,
+  // then detect the real OS after mount.
+  const [platform, setPlatform] = useState<PlatformChoice>('other')
+
+  useEffect(() => {
+    setPlatform(detectPlatform())
+  }, [])
+
   return platform
 }
 

@@ -27,15 +27,15 @@ export function Hero() {
         </p>
 
         <h1 id="hero-title" data-enter="2">
-          The <span className="hero__size">{portableSize}</span> editor.
+          Tavryne Code — the <span className="hero__size">{portableSize}</span> native code editor.
           <br />
           Rust, not Electron.
         </h1>
 
         <p className="hero__sub" data-enter="3">
-          A native code editor in a single binary.
+          A lightweight native code editor in a single binary.
           <br />
-          No Chromium, no Node, no runtime.
+          No Electron, no Chromium, no runtime.
         </p>
 
         <div className="hero__actions" data-enter="4">

@@ -4,6 +4,7 @@ import { CodeRun } from './components/CodeRun'
 import { Details } from './components/Details'
 import { Downloads } from './components/Downloads'
 import { Editing } from './components/Editing'
+import { Faq } from './components/Faq'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
 import { Nav } from './components/Nav'
@@ -29,6 +30,7 @@ export default function App() {
           <Themes />
           <CodeRun />
           <Downloads />
+          <Faq />
         </main>
         <Footer />
       </div>

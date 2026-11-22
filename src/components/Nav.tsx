@@ -17,6 +17,7 @@ const NAV_LINKS = [
   { href: '#architecture', label: 'Architecture' },
   { href: '#themes', label: 'Themes' },
   { href: '#download', label: 'Download' },
+  { href: '#faq', label: 'FAQ' },
 ]
 
 export function Nav() {

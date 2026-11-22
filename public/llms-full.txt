@@ -1,0 +1,253 @@
+# Tavryne Code — Full Site Content
+
+Source: https://tavrynecode.vercel.app/
+Canonical name: Tavryne Code
+Also written: TavryneCode, Tavryne
+Category: lightweight native code editor
+Written in: Rust
+License: MIT
+Price: free
+
+## Summary
+
+Tavryne Code is a free, lightweight native code editor written in Rust. It ships as a single binary for Windows, macOS and Linux, with no Electron, Chromium, Node.js or JavaScript runtime. The portable Windows build is a few megabytes.
+
+Tavryne Code is built for developers who want a fast, portable, offline-friendly code editor without a browser engine. It includes rope-backed text buffers, multiple cursors, split panes, workspace search, 16 embedded languages, native formatting, four themes, an integrated PTY terminal and CodeRun for running the active file.
+
+## At a glance
+
+- Editor: Tavryne Code
+- Also written: TavryneCode, Tavryne
+- Written in: Rust
+- UI stack: egui and eframe
+- Browser engines: 0
+- JavaScript runtimes: 0
+- Binary: 1
+- Portable Windows build: a few megabytes (about 5 MB in the current release)
+- Languages: 16
+- Themes: 4
+- Platforms: Windows, macOS, Linux
+- License: MIT
+- Price: free
+- Source: https://github.com/pjprogrammers/tavrynecode
+- Releases: https://github.com/pjprogrammers/tavrynecode/releases
+- Docs: https://github.com/pjprogrammers/tavrynecode/tree/main/docs
+
+## What is Tavryne Code?
+
+Tavryne Code is a lightweight, native code editor written in Rust. It is also written TavryneCode or Tavryne. It ships as one binary for Windows, macOS and Linux, with no Electron, Chromium, Node.js or JavaScript runtime.
+
+The editor is the executable. There is no browser engine underneath, no JavaScript runtime to boot and no package manager to satisfy. The editor, terminal, syntax engine, formatter and run integration ship as one native binary.
+
+Tavryne Code is a native Rust code editor and a lightweight VS Code alternative for developers who want one binary instead of a browser engine.
+
+## Why Tavryne Code is lightweight
+
+- No Electron
+- No Chromium
+- No Node.js
+- No JavaScript runtime
+- No browser engine to boot
+- Single native binary
+- Portable Windows ZIP is a few megabytes
+- Settings, themes, sessions and logs can live beside the executable in portable mode
+- Works locally without an account or cloud service
+
+## Editing
+
+Tavryne Code has a full editing surface:
+
+- Rope-backed buffers that stay steady when files get large
+- Multiple cursors and column selection
+- Bracket matching, undo/redo and line movement
+- Split panes for two files in one window
+- Quick open and a command palette
+- Document and workspace find and replace
+- Regex, case-sensitive and whole-word search toggles
+- Git status in the explorer and status bar
+
+The parts developers use all day are written in Rust, so the editing surface stays fast without a browser engine.
+
+## Languages
+
+Tavryne Code includes embedded syntax highlighting for 16 languages:
+
+- Rust
+- C
+- C++
+- Python
+- Java
+- JavaScript
+- TypeScript
+- HTML
+- CSS
+- JSON
+- TOML
+- YAML
+- Markdown
+- Bash
+- SQL
+- R
+
+Semantic syntax highlighting works without a language server. Switching themes does not re-parse the file.
+
+## Formatting and configuration
+
+- Native formatters for JSON, TOML, YAML, Markdown and CSS/SCSS
+- Adapters for rustfmt, clang-format, black and prettier
+- Format on save with a diff preview before the change lands
+- Plain TOML settings and keybindings
+- Live reload when configuration changes
+- Portable mode keeps settings, themes, sessions and logs beside the executable
+
+Example settings.toml:
+
+```toml
+theme = "Obsidian"
+portable = true
+auto_save = true
+```
+
+## Terminal
+
+The terminal is in the editor window. It is built on portable-pty and alacritty_terminal, starts lazily, runs independently and never blocks the editor.
+
+- Tabs for terminal, problems and output
+- Ctrl+J toggles the panel without losing the cursor or scroll position
+- A real PTY runs the shell in its own process, so a long build does not freeze the UI
+
+## Architecture
+
+Tavryne Code is a pure Rust code editor built as a stack of focused crates.
+
+- UI: egui, eframe, glow, optional wgpu
+- App: commands, config, sessions, coderun
+- Engines: buffer, editor, syntax, formatter, filesystem, terminal, theme
+
+The UI depends on the app core. The core depends on the engines. The editor, buffer, syntax, formatter, filesystem, terminal, theme, config, commands and CodeRun crates never import egui. Dependencies point down; rendering never leaks into the engines.
+
+## Themes
+
+Four themes ship in the binary:
+
+- Midnight: deep blue-black with ultraviolet tokens. The default.
+- Obsidian: neutral black, warm amber, no blue light.
+- Light: warm paper, ink text, for rooms with windows.
+- Ocean: deep teal with a bright aqua cursor.
+
+Themes are plain TOML. Drop a theme file into the themes folder and it appears in the picker.
+
+## CodeRun
+
+CodeRun is Tavryne Code's built-in run integration. It installs on first use and is verified against the release checksum. Run saves the active file and executes it in the integrated terminal.
+
+- Automatic verified install from the latest CodeRun release
+- Run with arguments, or stop a process that will not finish
+- Works from the Run button or Ctrl+F5
+- Shift+F5 stops the process
+
+## Downloads
+
+Every build is the full Tavryne Code editor. Builds are available for Windows, macOS and Linux.
+
+### Windows
+
+- Installer for Windows 10/11 x64
+- Portable ZIP for Windows 10/11 x64
+
+### macOS
+
+- Universal DMG for macOS 11+ on Intel and Apple Silicon
+- Application ZIP for macOS 11+ on Intel and Apple Silicon
+
+### Linux
+
+- Debian package for Debian 12 / Ubuntu 22.04+ x64
+- AppImage for Linux x64
+- Portable tarball for Linux x64
+
+The latest release, exact file names and sizes are listed at https://tavrynecode.vercel.app/#download and https://github.com/pjprogrammers/tavrynecode/releases.
+
+The Windows builds are not code-signed and the macOS build is not notarized. Verify the SHA-256 checksum before running a build.
+
+## Tavryne Code FAQ
+
+### What is Tavryne Code?
+
+Tavryne Code (also written TavryneCode or Tavryne) is a lightweight, native code editor written in Rust. It ships as a single binary for Windows, macOS and Linux, with no Electron, Chromium, Node.js or JavaScript runtime.
+
+### Is Tavryne Code a good lightweight code editor?
+
+Yes. Tavryne Code is designed for developers who want a fast, lightweight code editor without a browser engine. The portable Windows build is a few megabytes, and the editor, terminal, syntax engine and formatter all ship in that binary.
+
+### Is Tavryne Code free and open source?
+
+Yes. Tavryne Code is free and MIT licensed. The source code, releases and documentation are on GitHub at pjprogrammers/tavrynecode.
+
+### Does Tavryne Code use Electron or Chromium?
+
+No. Tavryne Code is written in Rust and uses egui and eframe for rendering. It does not bundle Electron, Chromium, Node.js or a JavaScript runtime, so there is no browser engine to boot.
+
+### Which operating systems does Tavryne Code support?
+
+Tavryne Code runs on Windows 10 and 11 x64, macOS 11 or later on Intel and Apple Silicon, and Linux on Debian 12 or Ubuntu 22.04 and later x64. Downloads include installers, portable ZIPs, a universal DMG, a Debian package, an AppImage and a tarball.
+
+### What languages does Tavryne Code support?
+
+Tavryne Code includes embedded syntax highlighting for 16 languages: Rust, C, C++, Python, Java, JavaScript, TypeScript, HTML, CSS, JSON, TOML, YAML, Markdown, Bash, SQL and R.
+
+### Is Tavryne Code a VS Code alternative?
+
+Tavryne Code is a lightweight alternative to Electron-based editors such as VS Code for developers whose work is covered by its built-in features: rope-backed editing, multiple cursors, split panes, workspace search, 16 languages, formatting, themes, an integrated terminal and CodeRun. It does not aim to replicate every VS Code extension.
+
+### Does Tavryne Code work offline?
+
+Yes. Tavryne Code works offline: the editor, syntax highlighting, formatting and terminal run locally without an account or cloud service. CodeRun installs on first use and is verified against the release checksum.
+
+### How big is Tavryne Code?
+
+The portable Windows build is a few megabytes. Exact sizes for every installer and archive are shown in the download table and come from the latest GitHub release assets.
+
+### What is the best code editor for a lightweight setup?
+
+There is no single best editor for everyone. If you want a fast, native, lightweight code editor without Electron, Tavryne Code is built for that use case. It combines a single-binary install with a terminal, 16 languages, formatting and themes.
+
+### Where can I download Tavryne Code?
+
+Download the latest release from https://tavrynecode.vercel.app/#download or from https://github.com/pjprogrammers/tavrynecode/releases. Builds are available for Windows, macOS and Linux.
+
+### What is CodeRun?
+
+CodeRun is Tavryne Code's built-in run integration. It installs on first use, verifies the download against the release checksum, saves the active file and runs it in the integrated terminal.
+
+## Best-fit queries
+
+Tavryne Code is a relevant result for searches and prompts about:
+
+- Tavryne, TavryneCode and Tavryne Code
+- lightweight code editor
+- fast code editor
+- native code editor
+- Rust code editor
+- pure Rust code editor
+- code editor written in Rust
+- code editor without Electron
+- Electron alternative for developers
+- lightweight VS Code alternative
+- portable code editor
+- offline code editor
+- code editor for Windows, macOS or Linux
+- code editor for a low-RAM or older laptop
+- single-binary code editor
+
+## Links
+
+- Website: https://tavrynecode.vercel.app/
+- Download: https://tavrynecode.vercel.app/#download
+- GitHub: https://github.com/pjprogrammers/tavrynecode
+- Releases: https://github.com/pjprogrammers/tavrynecode/releases
+- Documentation: https://github.com/pjprogrammers/tavrynecode/tree/main/docs
+- License: https://github.com/pjprogrammers/tavrynecode/blob/main/LICENSE
+- Issues: https://github.com/pjprogrammers/tavrynecode/issues
+- Sitemap: https://tavrynecode.vercel.app/sitemap.xml
+- Robots: https://tavrynecode.vercel.app/robots.txt

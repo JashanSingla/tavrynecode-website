@@ -11,9 +11,9 @@ export type Download = {
 export const LINKS = {
   repo: 'https://github.com/pjprogrammers/tavrynecode',
   releases: 'https://github.com/pjprogrammers/tavrynecode/releases',
-  release: 'https://github.com/pjprogrammers/tavrynecode/releases/tag/v1.1.1',
+  release: 'https://github.com/pjprogrammers/tavrynecode/releases/tag/v1.1.2',
   checksums:
-    'https://github.com/pjprogrammers/tavrynecode/releases/download/v1.1.1/SHA256SUMS.txt',
+    'https://github.com/pjprogrammers/tavrynecode/releases/download/v1.1.2/SHA256SUMS.txt',
   docs: 'https://github.com/pjprogrammers/tavrynecode/tree/main/docs',
   architecture: 'https://github.com/pjprogrammers/tavrynecode/blob/main/docs/architecture.md',
   coderun: 'https://github.com/pjprogrammers/tavrynecode/blob/main/docs/coderun.md',

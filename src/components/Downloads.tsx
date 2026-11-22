@@ -29,6 +29,7 @@ export function Downloads() {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
+        timeZone: 'UTC',
       }).format(new Date(release.publishedAt))
     : ''
   const detected = platform === 'other' ? null : getPlatformDownloads(release, platform)
@@ -48,10 +49,10 @@ export function Downloads() {
           <p className="label">08 / Download</p>
           <div className="section-head__body">
             <h2 className="h2" id="download-title">
-              Download the editor.
+              Download Tavryne Code for Windows, macOS and Linux.
             </h2>
             <p className="lede">
-              Every build is the full editor. The latest release is {release.tag}
+              Every build is the full Tavryne Code editor. The latest release is {release.tag}
               {published ? `, published ${published}` : ''}. Pick a platform or take the portable
               archive.
             </p>

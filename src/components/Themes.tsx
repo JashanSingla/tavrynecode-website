@@ -33,8 +33,8 @@ export function Themes() {
               Four themes ship in the binary.
             </h2>
             <p className="lede">
-              Midnight, Obsidian, Light and Ocean. Drop a TOML theme into the themes folder and
-              it appears in the picker.
+              Tavryne Code ships four themes in the binary: Midnight, Obsidian, Light and Ocean.
+              Drop a TOML theme into the themes folder and it appears in the picker.
             </p>
           </div>
         </div>
