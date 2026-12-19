@@ -83,7 +83,7 @@ export function Footer() {
               rel="noreferrer"
             >
               <GitHubIcon size={15} />
-              pjprogrammers/tavrynecode
+              JashanSingla/tavrynecode
               <ArrowUpRight size={12} />
             </a>
           </div>

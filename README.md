@@ -1,6 +1,6 @@
 # Tavryne Code — website
 
-Marketing site for [Tavryne Code](https://github.com/pjprogrammers/tavrynecode), a native Rust code editor shipped as a single binary.
+Marketing site for [Tavryne Code](https://github.com/JashanSingla/tavrynecode), a native Rust code editor shipped as a single binary.
 
 Live site: [tavrynecode.vercel.app](https://tavrynecode.vercel.app)
 

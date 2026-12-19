@@ -29,9 +29,9 @@ Tavryne Code is built for developers who want a fast, portable, offline-friendly
 - Platforms: Windows, macOS, Linux
 - License: MIT
 - Price: free
-- Source: https://github.com/pjprogrammers/tavrynecode
-- Releases: https://github.com/pjprogrammers/tavrynecode/releases
-- Docs: https://github.com/pjprogrammers/tavrynecode/tree/main/docs
+- Source: https://github.com/JashanSingla/tavrynecode
+- Releases: https://github.com/JashanSingla/tavrynecode/releases
+- Docs: https://github.com/JashanSingla/tavrynecode/tree/main/docs
 
 ## What is Tavryne Code?
 
@@ -166,7 +166,7 @@ Every build is the full Tavryne Code editor. Builds are available for Windows, m
 - AppImage for Linux x64
 - Portable tarball for Linux x64
 
-The latest release, exact file names and sizes are listed at https://tavrynecode.vercel.app/#download and https://github.com/pjprogrammers/tavrynecode/releases.
+The latest release, exact file names and sizes are listed at https://tavrynecode.vercel.app/#download and https://github.com/JashanSingla/tavrynecode/releases.
 
 The Windows builds are not code-signed and the macOS build is not notarized. Verify the SHA-256 checksum before running a build.
 
@@ -182,7 +182,7 @@ Yes. Tavryne Code is designed for developers who want a fast, lightweight code e
 
 ### Is Tavryne Code free and open source?
 
-Yes. Tavryne Code is free and MIT licensed. The source code, releases and documentation are on GitHub at pjprogrammers/tavrynecode.
+Yes. Tavryne Code is free and MIT licensed. The source code, releases and documentation are on GitHub at JashanSingla/tavrynecode.
 
 ### Does Tavryne Code use Electron or Chromium?
 
@@ -214,7 +214,7 @@ There is no single best editor for everyone. If you want a fast, native, lightwe
 
 ### Where can I download Tavryne Code?
 
-Download the latest release from https://tavrynecode.vercel.app/#download or from https://github.com/pjprogrammers/tavrynecode/releases. Builds are available for Windows, macOS and Linux.
+Download the latest release from https://tavrynecode.vercel.app/#download or from https://github.com/JashanSingla/tavrynecode/releases. Builds are available for Windows, macOS and Linux.
 
 ### What is CodeRun?
 
@@ -244,10 +244,10 @@ Tavryne Code is a relevant result for searches and prompts about:
 
 - Website: https://tavrynecode.vercel.app/
 - Download: https://tavrynecode.vercel.app/#download
-- GitHub: https://github.com/pjprogrammers/tavrynecode
-- Releases: https://github.com/pjprogrammers/tavrynecode/releases
-- Documentation: https://github.com/pjprogrammers/tavrynecode/tree/main/docs
-- License: https://github.com/pjprogrammers/tavrynecode/blob/main/LICENSE
-- Issues: https://github.com/pjprogrammers/tavrynecode/issues
+- GitHub: https://github.com/JashanSingla/tavrynecode
+- Releases: https://github.com/JashanSingla/tavrynecode/releases
+- Documentation: https://github.com/JashanSingla/tavrynecode/tree/main/docs
+- License: https://github.com/JashanSingla/tavrynecode/blob/main/LICENSE
+- Issues: https://github.com/JashanSingla/tavrynecode/issues
 - Sitemap: https://tavrynecode.vercel.app/sitemap.xml
 - Robots: https://tavrynecode.vercel.app/robots.txt

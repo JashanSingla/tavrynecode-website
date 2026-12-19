@@ -9,20 +9,20 @@ export type Download = {
 }
 
 export const LINKS = {
-  repo: 'https://github.com/pjprogrammers/tavrynecode',
-  releases: 'https://github.com/pjprogrammers/tavrynecode/releases',
-  release: 'https://github.com/pjprogrammers/tavrynecode/releases/tag/v1.1.2',
+  repo: 'https://github.com/JashanSingla/tavrynecode',
+  releases: 'https://github.com/JashanSingla/tavrynecode/releases',
+  release: 'https://github.com/JashanSingla/tavrynecode/releases/tag/v1.1.2',
   checksums:
-    'https://github.com/pjprogrammers/tavrynecode/releases/download/v1.1.2/SHA256SUMS.txt',
-  docs: 'https://github.com/pjprogrammers/tavrynecode/tree/main/docs',
-  architecture: 'https://github.com/pjprogrammers/tavrynecode/blob/main/docs/architecture.md',
-  coderun: 'https://github.com/pjprogrammers/tavrynecode/blob/main/docs/coderun.md',
-  formatting: 'https://github.com/pjprogrammers/tavrynecode/blob/main/docs/formatting.md',
-  keybindings: 'https://github.com/pjprogrammers/tavrynecode/blob/main/docs/keybindings.md',
-  portability: 'https://github.com/pjprogrammers/tavrynecode/blob/main/docs/portability.md',
-  themes: 'https://github.com/pjprogrammers/tavrynecode/blob/main/docs/themes.md',
-  license: 'https://github.com/pjprogrammers/tavrynecode/blob/main/LICENSE',
-  issues: 'https://github.com/pjprogrammers/tavrynecode/issues',
+    'https://github.com/JashanSingla/tavrynecode/releases/download/v1.1.2/SHA256SUMS.txt',
+  docs: 'https://github.com/JashanSingla/tavrynecode/tree/main/docs',
+  architecture: 'https://github.com/JashanSingla/tavrynecode/blob/main/docs/architecture.md',
+  coderun: 'https://github.com/JashanSingla/tavrynecode/blob/main/docs/coderun.md',
+  formatting: 'https://github.com/JashanSingla/tavrynecode/blob/main/docs/formatting.md',
+  keybindings: 'https://github.com/JashanSingla/tavrynecode/blob/main/docs/keybindings.md',
+  portability: 'https://github.com/JashanSingla/tavrynecode/blob/main/docs/portability.md',
+  themes: 'https://github.com/JashanSingla/tavrynecode/blob/main/docs/themes.md',
+  license: 'https://github.com/JashanSingla/tavrynecode/blob/main/LICENSE',
+  issues: 'https://github.com/JashanSingla/tavrynecode/issues',
 }
 
 export const PLATFORM_META: Record<

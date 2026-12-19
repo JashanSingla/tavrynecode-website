@@ -35,10 +35,10 @@ export type ReleaseInfo = {
 }
 
 const API_URL =
-  'https://api.github.com/repos/pjprogrammers/tavrynecode/releases/latest'
+  'https://api.github.com/repos/JashanSingla/tavrynecode/releases/latest'
 const DOWNLOAD_PREFIX =
-  'https://github.com/pjprogrammers/tavrynecode/releases/download/'
-const RELEASE_PREFIX = 'https://github.com/pjprogrammers/tavrynecode/releases'
+  'https://github.com/JashanSingla/tavrynecode/releases/download/'
+const RELEASE_PREFIX = 'https://github.com/JashanSingla/tavrynecode/releases'
 const CACHE_KEY = 'tavryne:latest-release'
 const CACHE_TTL = 30 * 60 * 1000
 

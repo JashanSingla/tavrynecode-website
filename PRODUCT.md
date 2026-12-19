@@ -51,8 +51,8 @@ Downloaded from GitHub Releases as an installer, DMG, `.deb`, AppImage, or porta
 
 ## Evidence on Hand
 
-- Product repository: https://github.com/pjprogrammers/tavrynecode
-- Releases: https://github.com/pjprogrammers/tavrynecode/releases/tag/v1.1.1
+- Product repository: https://github.com/JashanSingla/tavrynecode
+- Releases: https://github.com/JashanSingla/tavrynecode/releases/tag/v1.1.1
 - Real download sizes from the v1.1.1 README: Windows installer 5.1 MB, Windows portable ZIP 4.1 MB, macOS universal DMG 9.5 MB, macOS universal ZIP 8.8 MB, Debian package 4.6 MB, Linux AppImage 6.2 MB, Linux tarball 5.7 MB.
 - No product screenshots ship in the repository. The site's editor interface is an authored, clearly synthetic demonstration of the real feature set, not a photograph of the app.
 

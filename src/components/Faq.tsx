@@ -14,7 +14,7 @@ const FAQ_ITEMS = [
   {
     question: 'Is Tavryne Code free and open source?',
     answer:
-      'Yes. Tavryne Code is free and MIT licensed. The source code, releases and documentation are on GitHub at pjprogrammers/tavrynecode.',
+      'Yes. Tavryne Code is free and MIT licensed. The source code, releases and documentation are on GitHub at JashanSingla/tavrynecode.',
   },
   {
     question: 'Does Tavryne Code use Electron or Chromium?',
@@ -54,7 +54,7 @@ const FAQ_ITEMS = [
   {
     question: 'Where can I download Tavryne Code?',
     answer:
-      'Download the latest release from the download section on this page or from github.com/pjprogrammers/tavrynecode/releases. Builds are available for Windows, macOS and Linux.',
+      'Download the latest release from the download section on this page or from github.com/JashanSingla/tavrynecode/releases. Builds are available for Windows, macOS and Linux.',
   },
   {
     question: 'What is CodeRun?',
