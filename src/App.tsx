@@ -1,6 +1,7 @@
 import { ReleaseProvider } from './release'
 import { Agents } from './components/Agents'
 import { Architecture } from './components/Architecture'
+import { AutumnSequence } from './components/AutumnSequence'
 import { Details } from './components/Details'
 import { Downloads } from './components/Downloads'
 import { Editing } from './components/Editing'
@@ -17,6 +18,7 @@ export default function App() {
   return (
     <ReleaseProvider>
       <div className="page" id="top">
+        <AutumnSequence />
         <a className="skip" href="#main">
           Skip to content
         </a>
