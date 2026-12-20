@@ -270,12 +270,12 @@ export function getFacts(release: ReleaseInfo): string[] {
     `${getPortableSize(release)} portable`,
     'No Electron',
     'No Chromium',
-    '16 languages',
-    '4 themes',
+    '200+ languages',
+    '7 themes',
     'Integrated terminal',
-    'Portable mode',
-    'CodeRun built in',
-    'MIT licensed',
+    'AI agents',
+    'Built on GPUI',
+    'GPL-3.0-or-later',
     'Single native binary',
   ]
 }

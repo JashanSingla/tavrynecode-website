@@ -12,9 +12,9 @@ import {
 } from './Icons'
 
 const NAV_LINKS = [
-  { href: '#weight', label: 'Weight' },
-  { href: '#editing', label: 'Editing' },
-  { href: '#architecture', label: 'Architecture' },
+  { href: '#weight', label: 'Performance' },
+  { href: '#agents', label: 'AI' },
+  { href: '#editing', label: 'Editor' },
   { href: '#themes', label: 'Themes' },
   { href: '#download', label: 'Download' },
   { href: '#faq', label: 'FAQ' },
@@ -123,7 +123,7 @@ export function Nav() {
             {downloadLabel}
           </a>
           <p className="nav__mobile-meta">
-            {release.tag} <span>·</span> Windows, macOS, Linux <span>·</span> MIT
+            {release.tag} <span>·</span> Windows, macOS, Linux <span>·</span> GPL-3.0
           </p>
         </nav>
       </div>

@@ -4,72 +4,52 @@ const FAQ_ITEMS = [
   {
     question: 'What is Tavryne Code?',
     answer:
-      'Tavryne Code (also written TavryneCode or Tavryne) is a lightweight, native code editor written in Rust. It ships as a single binary for Windows, macOS and Linux, with no Electron, Chromium, Node.js or JavaScript runtime.',
+      'Tavryne Code is a lightweight, native code editor built with Rust and GPUI. It is designed to feel fast, use little memory, and avoid browser-engine overhead.',
   },
   {
-    question: 'Is Tavryne Code a good lightweight code editor?',
+    question: 'How lightweight is it?',
     answer:
-      'Yes. Tavryne Code is designed for developers who want a fast, lightweight code editor without a browser engine. The portable Windows build is a few megabytes, and the editor, terminal, syntax engine and formatter all ship in that binary.',
+      'On our Windows benchmark, Tavryne Code used about 3.2 MiB of idle RAM, took about 22.1 MiB on disk, and opened a file in about 340 ms. Real numbers depend on platform and workload, but the goal is simple: stay small and responsive.',
   },
   {
-    question: 'Is Tavryne Code free and open source?',
+    question: 'Does it have AI features?',
     answer:
-      'Yes. Tavryne Code is free and MIT licensed. The source code, releases and documentation are on GitHub at JashanSingla/tavrynecode.',
+      'Yes. Tavryne Code includes an agent panel with ACP support for providers like OpenCode, Claude, Codex, Gemini, and GitHub Copilot. It also includes Memory Optimizer and Token Saver controls for agent sessions.',
   },
   {
-    question: 'Does Tavryne Code use Electron or Chromium?',
+    question: 'Can I change themes, backgrounds, and icons?',
     answer:
-      'No. Tavryne Code is written in Rust and uses egui and eframe for rendering. It does not bundle Electron, Chromium, Node.js or a JavaScript runtime, so there is no browser engine to boot.',
+      'Yes. It ships with 7 built-in themes, supports custom backgrounds and Liquid Glass, and supports icon themes including Material icons. You can also install compatible VS Code themes and extensions.',
   },
   {
-    question: 'Which operating systems does Tavryne Code support?',
+    question: 'Which languages are supported?',
     answer:
-      'Tavryne Code runs on Windows 10 and 11 x64, macOS 11 or later on Intel and Apple Silicon, and Linux on Debian 12 or Ubuntu 22.04 and later x64. Downloads include installers, portable ZIPs, a universal DMG, a Debian package, an AppImage and a tarball.',
+      'Tavryne Code supports syntax highlighting for 200+ languages through a fast native highlighting engine. Common languages, config formats, scripts, and docs work out of the box.',
   },
   {
-    question: 'What languages does Tavryne Code support?',
+    question: 'Is it open source?',
     answer:
-      'Tavryne Code includes embedded syntax highlighting for 16 languages: Rust, C, C++, Python, Java, JavaScript, TypeScript, HTML, CSS, JSON, TOML, YAML, Markdown, Bash, SQL and R.',
+      'Yes. Tavryne Code is free and open source under the GPL-3.0-or-later license. Source code, releases, and issues are on GitHub.',
   },
   {
-    question: 'Is Tavryne Code a VS Code alternative?',
+    question: 'Does it work offline?',
     answer:
-      'Tavryne Code is a lightweight alternative to Electron-based editors such as VS Code for developers whose work is covered by its built-in features: rope-backed editing, multiple cursors, split panes, workspace search, 16 languages, formatting, themes, an integrated terminal and CodeRun. It does not aim to replicate every VS Code extension.',
+      'The editor, terminal, syntax highlighting, Git tools, and local workflows work locally. AI features only use external providers when you configure and use them.',
   },
   {
-    question: 'Does Tavryne Code work offline?',
+    question: 'What is WizTree in Tavryne Code?',
     answer:
-      'Yes. Tavryne Code works offline: the editor, syntax highlighting, formatting and terminal run locally without an account or cloud service. CodeRun installs on first use and is verified against the release checksum.',
-  },
-  {
-    question: 'How big is Tavryne Code?',
-    answer:
-      'The portable Windows build is a few megabytes. Exact sizes for every installer and archive are shown in the download table and come from the latest GitHub release assets.',
-  },
-  {
-    question: 'What is the best code editor for a lightweight setup?',
-    answer:
-      'There is no single best editor for everyone. If you want a fast, native, lightweight code editor without Electron, Tavryne Code is built for that use case. It combines a single-binary install with a terminal, 16 languages, formatting and themes.',
-  },
-  {
-    question: 'Where can I download Tavryne Code?',
-    answer:
-      'Download the latest release from the download section on this page or from github.com/JashanSingla/tavrynecode/releases. Builds are available for Windows, macOS and Linux.',
-  },
-  {
-    question: 'What is CodeRun?',
-    answer:
-      "CodeRun is Tavryne Code's built-in run integration. It installs on first use, verifies the download against the release checksum, saves the active file and runs it in the integrated terminal.",
+      'It is a built-in disk usage analyzer inspired by treemap-style disk tools. You can open it with Ctrl+Shift+Y, and agents can use @wiztree context to understand large folders quickly.',
   },
 ]
 
 const FACTS = [
-  { label: 'Written in', value: 'Rust' },
-  { label: 'Portable size', value: 'A few MB' },
-  { label: 'Browser engines', value: '0' },
-  { label: 'Languages', value: '16' },
+  { label: 'Built with', value: 'Rust + GPUI' },
+  { label: 'Idle RAM', value: '3.2 MiB' },
+  { label: 'Disk size', value: '22.1 MiB' },
+  { label: 'Languages', value: '200+' },
   { label: 'Platforms', value: 'Windows, macOS, Linux' },
-  { label: 'License', value: 'MIT' },
+  { label: 'License', value: 'GPL-3.0-or-later' },
 ]
 
 export function Faq() {
@@ -77,15 +57,14 @@ export function Faq() {
     <section className="section faq" id="faq" aria-labelledby="faq-title">
       <div className="shell">
         <div className="section-head">
-          <p className="label">09 / FAQ</p>
+          <p className="label">10 / FAQ</p>
           <div className="section-head__body">
             <h2 className="h2" id="faq-title">
-              Tavryne Code, in plain answers.
+              The short version.
             </h2>
             <p className="lede">
-              Tavryne Code is a lightweight native code editor written in Rust. It is also written
-              TavryneCode or Tavryne. It ships as one binary for Windows, macOS and Linux, with no
-              Electron, Chromium, Node.js or JavaScript runtime.
+              Tavryne Code is a fast native code editor for developers who want modern features
+              without the weight of a browser-based desktop app.
             </p>
           </div>
         </div>
@@ -109,10 +88,13 @@ export function Faq() {
         </div>
 
         <p className="faq__note">
-          Looking for a fast, lightweight VS Code alternative?{' '}
-          <a href="#download">Download Tavryne Code</a> for Windows, macOS or Linux, or read the{' '}
+          Want the details? Read the{' '}
           <a href={LINKS.docs} target="_blank" rel="noreferrer">
             documentation
+          </a>{' '}
+          or browse the{' '}
+          <a href={LINKS.repo} target="_blank" rel="noreferrer">
+            source on GitHub
           </a>
           .
         </p>

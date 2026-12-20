@@ -1,73 +1,72 @@
-import { LANGUAGES, LINKS } from '../data'
-import { ArrowUpRight } from './Icons'
+import { LANGUAGES } from '../data'
+
+const GROUPS = [
+  {
+    index: '01',
+    title: '200+ languages',
+    body: 'Syntax highlighting powered by a fast native highlighting engine. Common languages, configs, scripts, and docs feel at home.',
+    items: LANGUAGES,
+  },
+  {
+    index: '02',
+    title: 'Extensions and icon themes',
+    body: 'Install VS Code extensions for icons, themes, AI, and more. Use Material icons or bring the look you already know.',
+    items: [
+      { name: 'VS Code extensions', color: '#93b6dc' },
+      { name: 'Theme support', color: '#d6aa7c' },
+      { name: 'Icon themes', color: '#92c79a' },
+      { name: 'Material icons', color: '#7cc7ef' },
+      { name: 'Open VSX', color: '#c29466' },
+      { name: 'Custom settings', color: '#aaa59b' },
+    ],
+  },
+  {
+    index: '03',
+    title: 'Files beyond plain text',
+    body: 'Built-in viewers and tools for the files projects actually contain, from terminals and git to previews and structured data.',
+    items: [
+      { name: 'Terminal', color: '#92c79a' },
+      { name: 'Git graph', color: '#d6aa7c' },
+      { name: 'WizTree map', color: '#7cc7ef' },
+      { name: 'PDF / Office', color: '#e8b06a' },
+      { name: 'SQLite', color: '#9fb6ec' },
+      { name: 'Images / ZIP', color: '#dc8f83' },
+    ],
+  },
+]
 
 export function Details() {
   return (
-    <section className="section details" id="details" aria-labelledby="details-title">
+    <section className="section details" id="languages" aria-labelledby="details-title">
       <div className="shell">
         <div className="section-head">
-          <p className="label">03 / Details</p>
+          <p className="label">04 / Languages & extensions</p>
           <div className="section-head__body">
             <h2 className="h2" id="details-title">
-              A native code editor with a full toolkit.
+              Speak your stack.
             </h2>
             <p className="lede">
-              Tavryne Code keeps the rest of the editor in the same download: language support,
-              formatting, configuration and the parts that make a project feel like a project.
+              Tavryne Code covers the everyday languages and tools developers use, with a native
+              core that keeps the editor quick even as projects grow.
             </p>
           </div>
         </div>
 
         <div className="details__grid">
-          <article className="details__col">
-            <p className="details__index">01</p>
-            <h3>16 embedded languages</h3>
-            <p>
-              Semantic syntax highlighting without a language server. Switch themes without
-              re-parsing the file.
-            </p>
-            <ul className="details__langs">
-              {LANGUAGES.map((language) => (
-                <li key={language.name}>{language.name}</li>
-              ))}
-            </ul>
-          </article>
-
-          <article className="details__col">
-            <p className="details__index">02</p>
-            <h3>Format on save, preview the diff</h3>
-            <p>
-              Native formatters for JSON, TOML, YAML, Markdown and CSS/SCSS. Adapters for
-              rustfmt, clang-format, black and prettier. Preview the change before it lands.
-            </p>
-            <p className="details__mono">
-              rustfmt · clang-format · black · prettier
-            </p>
-          </article>
-
-          <article className="details__col">
-            <p className="details__index">03</p>
-            <h3>Plain TOML, live reload</h3>
-            <p>
-              Settings and keybindings are TOML files. Portable mode keeps settings, themes,
-              sessions and logs beside the executable.
-            </p>
-            <pre className="details__code" aria-label="Example settings.toml">
-              <code>
-                <span className="details__key">theme</span> = &quot;Obsidian&quot;{'\n'}
-                <span className="details__key">portable</span> = true{'\n'}
-                <span className="details__key">auto_save</span> = true
-              </code>
-            </pre>
-            <a
-              className="details__link"
-              href={LINKS.portability}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Portable mode docs <ArrowUpRight size={13} />
-            </a>
-          </article>
+          {GROUPS.map((group) => (
+            <article className="details__col" key={group.title}>
+              <p className="details__index">{group.index}</p>
+              <h3>{group.title}</h3>
+              <p>{group.body}</p>
+              <ul className="details__langs">
+                {group.items.map((item) => (
+                  <li key={item.name} style={{ ['--dot' as string]: item.color }}>
+                    {item.name}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
       </div>
     </section>

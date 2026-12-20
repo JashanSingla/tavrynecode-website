@@ -3,41 +3,40 @@ import { EditorWindow } from './EditorWindow'
 
 const FEATURES = [
   {
-    title: 'Rope-backed buffers',
-    body: 'Edits stay steady when the file stops being small.',
+    title: 'Fast native editing',
+    body: 'Built on GPUI with a Rust core. Scrolling, typing, and search stay responsive.',
   },
   {
-    title: 'Multiple cursors',
-    body: 'Column selection, bracket matching, undo/redo and line movement.',
+    title: 'Find, replace, and navigate',
+    body: 'Workspace search, command palette, quick file navigation, and multi-tab workflow.',
   },
   {
-    title: 'Split panes',
-    body: 'Two files in one window, with quick open and a command palette.',
+    title: 'Git and project tools',
+    body: 'Source control, commit graph, project manifests, and WSL2-friendly workflows.',
   },
   {
-    title: 'Find and replace',
-    body: 'Document and workspace search with regex, case and whole-word toggles.',
+    title: 'Terminal where you work',
+    body: 'An integrated multi-tab terminal with clickable errors and run/stop shortcuts.',
   },
   {
-    title: 'Git status',
-    body: 'Modified files show in the explorer and the status bar.',
+    title: 'Built for real files',
+    body: 'Open code, configs, previews, and special file types without making the app heavy.',
   },
 ]
 
 export function Editing() {
   return (
-    <section className="section editing" id="editing" aria-labelledby="editing-title">
+    <section className="section" id="editing" aria-labelledby="editing-title">
       <div className="shell">
         <div className="section-head">
-          <p className="label">02 / Editing</p>
+          <p className="label">03 / Editor</p>
           <div className="section-head__body">
             <h2 className="h2" id="editing-title">
-              A fast code editor with a full editing surface.
+              The everyday editor, without the browser engine.
             </h2>
             <p className="lede">
-              Rope-backed buffers, multiple cursors, split panes and find across the workspace.
-              Tavryne Code keeps the parts you use all day in Rust, so the editing surface stays
-              fast without a browser engine.
+              Tavryne Code keeps the core editing experience sharp: fast startup, low memory,
+              native UI, and the tools you actually use while building software.
             </p>
           </div>
         </div>
@@ -61,10 +60,10 @@ export function Editing() {
             <EditorWindow
               theme={HERO_THEME}
               variant="feature"
-              showSidebar={false}
+              showSidebar
               showTerminal={false}
               showFind
-              showMinimap={false}
+              showMinimap
               showCrumbs
             />
           </div>

@@ -4,6 +4,13 @@ import { LINKS, THEMES } from '../data'
 import { EditorWindow } from './EditorWindow'
 import { ArrowUpRight } from './Icons'
 
+const CUSTOMIZE = [
+  { label: 'Backgrounds', value: 'Screentone wallpaper, custom image, or a clean solid backdrop.' },
+  { label: 'Glass', value: 'Liquid Glass mode for a softer, translucent workspace.' },
+  { label: 'Icons', value: 'Built-in Material icons and VS Code icon theme support.' },
+  { label: 'Layout', value: 'Dock panels left or right, tune the editor, and keep your setup portable.' },
+]
+
 export function Themes() {
   const [active, setActive] = useState(0)
   const theme = THEMES[active]
@@ -27,14 +34,14 @@ export function Themes() {
     <section className="section themes" id="themes" aria-labelledby="themes-title">
       <div className="shell">
         <div className="section-head">
-          <p className="label">06 / Themes</p>
+          <p className="label">07 / Themes & backgrounds</p>
           <div className="section-head__body">
             <h2 className="h2" id="themes-title">
-              Four themes ship in the binary.
+              Make it yours.
             </h2>
             <p className="lede">
-              Tavryne Code ships four themes in the binary: Midnight, Obsidian, Light and Ocean.
-              Drop a TOML theme into the themes folder and it appears in the picker.
+              Seven built-in themes, custom backgrounds, icon themes, and glass effects. Tavryne
+              Code can look calm, sharp, colorful, or minimal without losing speed.
             </p>
           </div>
         </div>
@@ -72,7 +79,7 @@ export function Themes() {
                   </span>
                   <span className="theme-option__name">{item.name}</span>
                   <span className="theme-option__meta">
-                    {index === 0 ? 'Default' : item.colors.bg}
+                    {index === 0 ? 'Default' : item.colors.accent}
                   </span>
                 </button>
               ))}
@@ -83,11 +90,11 @@ export function Themes() {
             </p>
             <a
               className="themes__note"
-              href={LINKS.themes}
+              href={LINKS.repo}
               target="_blank"
               rel="noreferrer"
             >
-              Themes are plain TOML <ArrowUpRight size={12} />
+              More themes via VS Code extensions <ArrowUpRight size={12} />
             </a>
           </div>
 
@@ -108,6 +115,14 @@ export function Themes() {
                 showMinimap={false}
                 showCrumbs
               />
+            </div>
+            <div className="themes__customize">
+              {CUSTOMIZE.map((item) => (
+                <div className="themes__customize-item" key={item.label}>
+                  <p className="themes__customize-label">{item.label}</p>
+                  <p className="themes__customize-value">{item.value}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

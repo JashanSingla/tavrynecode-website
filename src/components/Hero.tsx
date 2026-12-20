@@ -1,8 +1,9 @@
-import { HERO_THEME, LINKS, PLATFORM_META } from '../data'
+import { LINKS, PLATFORM_META } from '../data'
 import { usePlatform } from '../hooks'
-import { getPlatformDownloads, getPortableSize, useRelease } from '../release'
+import { getPlatformDownloads, useRelease } from '../release'
 import { EditorWindow } from './EditorWindow'
 import { DownloadIcon, GitHubIcon } from './Icons'
+import { HERO_THEME } from '../data'
 
 export function Hero() {
   const platform = usePlatform()
@@ -12,7 +13,6 @@ export function Hero() {
   const downloadLabel =
     platform === 'other' ? 'Download' : `Download for ${PLATFORM_META[platform].name}`
   const downloadSize = downloads?.primary.size
-  const portableSize = getPortableSize(release)
 
   return (
     <section className="hero" aria-labelledby="hero-title">
@@ -23,19 +23,18 @@ export function Hero() {
           <span className="eyebrow__sep" aria-hidden="true">
             /
           </span>
-          Native Rust editor
+          Rust + GPUI
         </p>
 
         <h1 id="hero-title" data-enter="2">
-          Tavryne Code — the <span className="hero__size">{portableSize}</span> native code editor.
+          The native code editor
           <br />
-          Rust, not Electron.
+          that stays <span className="hero__size">light.</span>
         </h1>
 
         <p className="hero__sub" data-enter="3">
-          A lightweight native code editor in a single binary.
-          <br />
-          No Electron, no Chromium, no runtime.
+          Tavryne Code is a fast, lightweight editor built with Rust and GPUI.
+          About 3.2 MiB idle RAM, 22.1 MiB on disk, and no browser engine.
         </p>
 
         <div className="hero__actions" data-enter="4">
@@ -60,7 +59,7 @@ export function Hero() {
         </div>
 
         <p className="hero__meta" data-enter="5">
-          {release.tag} <span aria-hidden="true">·</span> MIT licensed{' '}
+          {release.tag} <span aria-hidden="true">·</span> GPL-3.0-or-later{' '}
           <span aria-hidden="true">·</span> Windows, macOS, Linux
         </p>
       </div>
@@ -82,7 +81,7 @@ export function Hero() {
         <div className="hero__fade" aria-hidden="true" />
       </div>
 
-      <a className="hero__cue" href="#weight" aria-label="Go to the weight section">
+      <a className="hero__cue" href="#weight" aria-label="Go to the performance section">
         <span aria-hidden="true" />
         Scroll
       </a>

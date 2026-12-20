@@ -1,27 +1,25 @@
 const LAYERS = [
   {
     name: 'UI',
-    role: 'Rendering',
-    modules: ['egui', 'eframe', 'glow', 'wgpu (optional)'],
+    role: 'Native rendering',
+    modules: ['GPUI', 'gpui-kit', 'Zed-style retained UI', 'GPU-accelerated'],
   },
   {
-    name: 'APP',
-    role: 'Orchestration',
-    modules: ['commands', 'config', 'sessions', 'coderun'],
+    name: 'CORE',
+    role: 'Editor engine',
+    modules: ['Rust', 'rope buffers', 'syntax highlighting', 'multi-tab workbench'],
   },
   {
-    name: 'ENGINES',
-    role: 'The work',
-    modules: [
-      'buffer',
-      'editor',
-      'syntax',
-      'formatter',
-      'filesystem',
-      'terminal',
-      'theme',
-    ],
+    name: 'TOOLS',
+    role: 'Built in',
+    modules: ['ACP agents', 'terminal', 'git', 'WizTree', 'extensions', 'themes'],
   },
+]
+
+const POINTS = [
+  { label: 'Memory Optimizer', value: 'Trims idle agent RAM on Windows and enables power saving.' },
+  { label: 'Token Saver', value: 'Keeps agent replies, diffs, and tool output compact when you want it.' },
+  { label: 'No runtime tax', value: 'No Electron, no Chromium, no Node.js, no bundled browser.' },
 ]
 
 export function Architecture() {
@@ -29,16 +27,15 @@ export function Architecture() {
     <section className="section architecture" id="architecture" aria-labelledby="architecture-title">
       <div className="shell">
         <div className="section-head">
-          <p className="label">05 / Architecture</p>
+          <p className="label">06 / Built on GPUI</p>
           <div className="section-head__body">
             <h2 className="h2" id="architecture-title">
-              No browser engine underneath.
+              Native all the way down.
             </h2>
             <p className="lede">
-              Tavryne Code is a pure Rust code editor built as a stack of focused crates. The UI
-              depends on the app core. The core depends on the engines. The editor, buffer, syntax,
-              formatter, filesystem, terminal, theme, config, commands and CodeRun crates never
-              import egui. Dependencies point down; rendering never leaks into the engines.
+              Tavryne Code is written in Rust and rendered with GPUI. The interface, editor,
+              terminal, and tools ship as one native app, so performance comes from the
+              architecture, not from stripping features away.
             </p>
           </div>
         </div>
@@ -57,6 +54,15 @@ export function Architecture() {
                 ))}
               </div>
               <span className="arch__role">{layer.role}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="arch__points">
+          {POINTS.map((point) => (
+            <div className="arch__point" key={point.label}>
+              <p className="arch__point-label">{point.label}</p>
+              <p className="arch__point-value">{point.value}</p>
             </div>
           ))}
         </div>

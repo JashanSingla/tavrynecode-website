@@ -1,12 +1,10 @@
 import { LINKS } from '../data'
-import { formatBytes, getPortableSize, useRelease } from '../release'
+import { formatBytes, useRelease } from '../release'
 import { ArrowUpRight } from './Icons'
 
 export function Weight() {
   const release = useRelease()
   const a = release.assets
-  const portableSize = getPortableSize(release)
-  const [value, unit = 'MB'] = portableSize.split(' ')
 
   const rows = [
     {
@@ -20,29 +18,14 @@ export function Weight() {
       asset: a.windowsZip,
     },
     {
-      label: 'Universal DMG',
-      platform: 'macOS 11+ · Intel & Apple Silicon',
-      asset: a.macosDmg,
+      label: 'macOS build',
+      platform: 'macOS · Apple Silicon & Intel',
+      asset: a.macosDmg ?? a.macosZip,
     },
     {
-      label: 'Application ZIP',
-      platform: 'macOS 11+ · Intel & Apple Silicon',
-      asset: a.macosZip,
-    },
-    {
-      label: 'Debian package',
-      platform: 'Debian 12 / Ubuntu 22.04+ · x64',
-      asset: a.linuxDeb,
-    },
-    {
-      label: 'AppImage',
-      platform: 'Linux x64',
-      asset: a.linuxAppImage,
-    },
-    {
-      label: 'Portable tarball',
-      platform: 'Linux x64',
-      asset: a.linuxTarball,
+      label: 'Linux package',
+      platform: 'Linux · x64',
+      asset: a.linuxDeb ?? a.linuxTarball ?? a.linuxAppImage,
     },
   ].filter((row) => Boolean(row.asset))
 
@@ -50,55 +33,53 @@ export function Weight() {
     <section className="section weight" id="weight" aria-labelledby="weight-title">
       <div className="shell">
         <div className="section-head section-head--bone">
-          <p className="label">01 / Weight</p>
+          <p className="label">01 / Performance</p>
           <div className="section-head__body">
             <h2 className="h2" id="weight-title">
-              A lightweight code editor that is the executable.
+              Built with GPUI. Measured small.
             </h2>
             <p className="lede">
-              Tavryne Code is a native Rust code editor and a lightweight VS Code alternative for
-              developers who want a portable code editor in one binary instead of a browser engine.
-              No Electron, no Chromium, no Node.js, no package manager to satisfy. The editor,
-              terminal, syntax engine, formatter and run integration ship together.
+              Tavryne Code is a native Rust editor rendered with GPUI. No Electron, no Chromium,
+              no web runtime. The result is fast startup, low idle memory, and a small download.
             </p>
           </div>
         </div>
 
         <div className="weight__grid">
           <div className="weight__lead">
-            <p className="weight__caption">Portable Windows build</p>
+            <p className="weight__caption">Windows benchmark (idle, no file open)</p>
             <p className="weight__number">
-              <span>{value}</span>
-              <span className="weight__unit">{unit}</span>
+              <span>3.2</span>
+              <span className="weight__unit">MiB RAM</span>
             </p>
             <p className="weight__note">
-              Extract the ZIP and run the executable. Settings stay beside it when portable mode
-              is on.
+              Measured on Windows 11 with the same benchmark setup used in the project README.
+              Lower is better.
             </p>
 
             <dl className="weight__stats">
               <div className="weight__stat">
-                <dt>Browser engines</dt>
-                <dd>0</dd>
+                <dt>Open + display file</dt>
+                <dd>340 ms</dd>
               </div>
               <div className="weight__stat">
-                <dt>JS runtimes</dt>
-                <dd>0</dd>
+                <dt>Disk size</dt>
+                <dd>22.1 MiB</dd>
               </div>
               <div className="weight__stat">
-                <dt>Binary</dt>
+                <dt>CPU while idle</dt>
+                <dd>0.05%</dd>
+              </div>
+              <div className="weight__stat">
+                <dt>Editor processes</dt>
                 <dd>1</dd>
-              </div>
-              <div className="weight__stat">
-                <dt>Languages</dt>
-                <dd>16</dd>
               </div>
             </dl>
           </div>
 
           <div className="weight__table-wrap">
             <div className="weight__table-head" aria-hidden="true">
-              <span>Build</span>
+              <span>Latest build</span>
               <span>Size</span>
             </div>
             <div className="weight__table">
@@ -122,13 +103,17 @@ export function Weight() {
               )}
             </div>
             <p className="weight__source">
-              Sizes read from the {release.tag} release assets.{' '}
+              Sizes come from the latest {release.tag} release assets.{' '}
               <a href={release.htmlUrl} target="_blank" rel="noreferrer">
                 Release notes
               </a>
               {' · '}
               <a href={LINKS.releases} target="_blank" rel="noreferrer">
                 All releases
+              </a>
+              {' · '}
+              <a href={LINKS.repo} target="_blank" rel="noreferrer">
+                Benchmark details
               </a>
             </p>
           </div>

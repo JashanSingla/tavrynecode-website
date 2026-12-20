@@ -7,9 +7,9 @@ const COLUMNS = [
   {
     title: 'Product',
     links: [
-      { label: 'Weight', href: '#weight' },
-      { label: 'Editing', href: '#editing' },
-      { label: 'Terminal', href: '#terminal' },
+      { label: 'Performance', href: '#weight' },
+      { label: 'AI agents', href: '#agents' },
+      { label: 'Editor', href: '#editing' },
       { label: 'Themes', href: '#themes' },
       { label: 'Download', href: '#download' },
       { label: 'FAQ', href: '#faq' },
@@ -21,17 +21,17 @@ const COLUMNS = [
       { label: 'GitHub', href: LINKS.repo },
       { label: 'Releases', href: LINKS.releases },
       { label: 'Documentation', href: LINKS.docs },
-      { label: 'LLM summary', href: '/llms.txt' },
+      { label: 'Changelog', href: LINKS.changelog },
       { label: 'License', href: LINKS.license },
     ],
   },
   {
     title: 'Project',
     links: [
-      { label: 'Architecture', href: LINKS.architecture },
-      { label: 'CodeRun', href: LINKS.coderun },
-      { label: 'Keybindings', href: LINKS.keybindings },
+      { label: 'Roadmap', href: LINKS.roadmap },
+      { label: 'Discussions', href: LINKS.discussions },
       { label: 'Issues', href: LINKS.issues },
+      { label: 'Benchmarks', href: LINKS.repo },
     ],
   },
 ]
@@ -48,7 +48,7 @@ export function Footer() {
     <footer className="footer">
       <div className="shell">
         <div className="footer__close">
-          <p className="footer__close-line">Go write something.</p>
+          <p className="footer__close-line">Fast. Light. Yours.</p>
           <div className="footer__close-actions">
             <a className="btn btn--primary" href={downloadHref}>
               <DownloadIcon size={16} />
@@ -73,8 +73,8 @@ export function Footer() {
               <span>Tavryne Code</span>
             </a>
             <p>
-              A lightweight native code editor for Windows, macOS and Linux. Written in Rust. MIT
-              licensed.
+              A lightweight native code editor built with Rust and GPUI. Fast startup, low RAM,
+              no browser engine.
             </p>
             <a
               className="footer__github"
@@ -110,9 +110,9 @@ export function Footer() {
 
         <div className="footer__bottom">
           <span>
-            Tavryne Code · TavryneCode · MIT licensed · {release.tag}
+            Tavryne Code · GPL-3.0-or-later · {release.tag}
           </span>
-          <span>Interface previews are illustrative.</span>
+          <span>Benchmarks from the project README.</span>
           <a href="#top">Back to top</a>
         </div>
       </div>

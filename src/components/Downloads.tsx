@@ -4,19 +4,22 @@ import { usePlatform } from '../hooks'
 import { formatBytes, getPlatformDownloads, useRelease } from '../release'
 import { ArrowUpRight, DownloadIcon, PlatformIcon } from './Icons'
 
-const BUILD_LABELS: Record<PlatformId, { label: string; key: 'windowsInstaller' | 'windowsZip' | 'macosDmg' | 'macosZip' | 'linuxDeb' | 'linuxAppImage' | 'linuxTarball' }[]> = {
+const BUILD_LABELS: Record<
+  PlatformId,
+  { label: string; key: 'windowsInstaller' | 'windowsZip' | 'macosDmg' | 'macosZip' | 'linuxDeb' | 'linuxAppImage' | 'linuxTarball' }[]
+> = {
   windows: [
     { label: 'Installer', key: 'windowsInstaller' },
     { label: 'Portable ZIP', key: 'windowsZip' },
   ],
   macos: [
-    { label: 'Universal DMG', key: 'macosDmg' },
-    { label: 'Application ZIP', key: 'macosZip' },
+    { label: 'DMG', key: 'macosDmg' },
+    { label: 'ZIP', key: 'macosZip' },
   ],
   linux: [
     { label: 'Debian package', key: 'linuxDeb' },
     { label: 'AppImage', key: 'linuxAppImage' },
-    { label: 'Portable tarball', key: 'linuxTarball' },
+    { label: 'Tarball', key: 'linuxTarball' },
   ],
 }
 
@@ -35,26 +38,19 @@ export function Downloads() {
   const detected = platform === 'other' ? null : getPlatformDownloads(release, platform)
   const downloadLabel =
     platform === 'other' ? 'View release downloads' : `Download for ${PLATFORM_META[platform].name}`
-  const warning =
-    platform === 'windows'
-      ? 'The Windows build is not code-signed. If Windows shows a SmartScreen warning, verify the '
-      : platform === 'macos'
-        ? 'The macOS build is not notarized. If macOS blocks the app, verify the '
-        : 'The Windows builds are not code-signed and the macOS build is not notarized. Verify the '
 
   return (
     <section className="section downloads" id="download" aria-labelledby="download-title">
       <div className="shell">
         <div className="section-head">
-          <p className="label">08 / Download</p>
+          <p className="label">09 / Download</p>
           <div className="section-head__body">
             <h2 className="h2" id="download-title">
-              Download Tavryne Code for Windows, macOS and Linux.
+              Download Tavryne Code.
             </h2>
             <p className="lede">
-              Every build is the full Tavryne Code editor. The latest release is {release.tag}
-              {published ? `, published ${published}` : ''}. Pick a platform or take the portable
-              archive.
+              Free, open source, and native. The latest release is {release.tag}
+              {published ? `, published ${published}` : ''}. Pick your platform and start coding.
             </p>
           </div>
         </div>
@@ -172,10 +168,11 @@ export function Downloads() {
 
         <div className="download-note">
           <span className="download-note__mark" aria-hidden="true">
-            !
+            i
           </span>
           <p>
-            <strong>Unsigned builds.</strong> {warning}
+            <strong>Good to know.</strong> Some builds may show an OS security prompt because
+            they are not yet code-signed/notarized. Verify the{' '}
             <a href={checksums} target="_blank" rel="noreferrer">
               SHA-256 checksum
             </a>{' '}
@@ -185,7 +182,7 @@ export function Downloads() {
 
         <div className="downloads__foot">
           <p>
-            {release.tag} · {published || 'Latest release'} · MIT licensed
+            {release.tag} · {published || 'Latest release'} · GPL-3.0-or-later
           </p>
           <div className="downloads__links">
             <a href={release.htmlUrl} target="_blank" rel="noreferrer">
