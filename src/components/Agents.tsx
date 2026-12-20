@@ -28,8 +28,8 @@ export function Agents() {
               A native editor, with an agent panel built in.
             </h2>
             <p className="lede">
-              Tavryne Code brings AI coding agents into the same fast workspace. Delegate work,
-              inspect the result, and keep control of your files.
+              Tavryne Code brings AI coding agents into the same fast Rust workspace. Delegate work,
+              inspect the result, and keep control of your files without switching to a heavier editor.
             </p>
           </div>
         </div>

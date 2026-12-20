@@ -33,7 +33,7 @@ export function Architecture() {
               Native all the way down.
             </h2>
             <p className="lede">
-              Tavryne Code is written in Rust and rendered with GPUI. The interface, editor,
+              Tavryne Code is a Rust GPUI code editor. The interface, editor,
               terminal, and tools ship as one native app, so performance comes from the
               architecture, not from stripping features away.
             </p>

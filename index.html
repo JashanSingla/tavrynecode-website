@@ -24,18 +24,18 @@
     />
     <meta
       name="keywords"
-      content="Tavryne, TavryneCode, Tavryne Code, Tavryne Code editor, code editor, lightweight code editor, fast code editor, native code editor, Rust code editor, pure Rust code editor, code editor written in Rust, VS Code alternative, Electron alternative, portable code editor, offline code editor, code editor for Windows, code editor for macOS, code editor for Linux, text editor, developer tools"
+      content="Tavryne Code, code editor in Rust, Rust code editor, Rust GPUI code editor, GPUI code editor, lightweight code editor, fast code editor, native code editor, low RAM code editor, VS Code alternative, lightweight VS Code alternative, better than VS Code for low RAM, AI code editor, open source code editor, code editor for Windows macOS Linux"
     />
-    <title>Tavryne Code — Fast, Lightweight Native Rust + GPUI Code Editor</title>
+    <title>Tavryne Code — Lightweight Code Editor in Rust | Rust GPUI Editor</title>
     <meta
       name="description"
-      content="Tavryne Code is a fast, lightweight native code editor built with Rust and GPUI for Windows, macOS and Linux. Low RAM, small download, AI agents, rich themes and a full editing toolkit."
+      content="Tavryne Code is a lightweight code editor in Rust built with GPUI. A fast native VS Code alternative with low RAM use, AI agents, 200+ languages, themes, terminal, Git, and extensions for Windows, macOS, and Linux."
     />
     <meta property="og:site_name" content="Tavryne Code" />
-    <meta property="og:title" content="Tavryne Code — Fast, Lightweight Native Rust Code Editor" />
+    <meta property="og:title" content="Tavryne Code — Lightweight Code Editor in Rust | Rust GPUI Editor" />
     <meta
       property="og:description"
-      content="A fast native code editor built with Rust and GPUI. Low RAM, small on disk, zero browser engines. Windows, macOS and Linux. Free and open source."
+      content="Tavryne Code is a lightweight code editor in Rust built with GPUI. Fast, native, low RAM, and a practical VS Code alternative for Windows, macOS, and Linux."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://tavrynecode.vercel.app/" />
@@ -47,19 +47,19 @@
     <meta property="og:image:height" content="618" />
     <meta
       property="og:image:alt"
-      content="The Tavryne Code lightweight native Rust code editor showing a Rust file, project explorer, minimap and status bar."
+      content="Tavryne Code, a lightweight code editor in Rust built with GPUI, showing a native editor window with code, explorer, and status bar."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Tavryne Code — Fast, Lightweight Native Rust Code Editor" />
+    <meta name="twitter:title" content="Tavryne Code — Lightweight Code Editor in Rust | Rust GPUI Editor" />
     <meta
       name="twitter:description"
-      content="A fast native code editor built with Rust and GPUI. Low RAM, small on disk, zero browser engines. Windows, macOS and Linux. Free and open source."
+      content="A lightweight code editor in Rust built with GPUI. Fast, low RAM, no browser engine, and built for real coding workflows."
     />
     <meta name="twitter:image" content="https://tavrynecode.vercel.app/og.png" />
     <meta name="twitter:url" content="https://tavrynecode.vercel.app/" />
     <meta
       name="twitter:image:alt"
-      content="The Tavryne Code lightweight native Rust code editor showing a Rust file, project explorer, minimap and status bar."
+      content="Tavryne Code, a lightweight code editor in Rust built with GPUI, showing a native editor window with code, explorer, and status bar."
     />
     <link rel="canonical" href="https://tavrynecode.vercel.app/" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
@@ -70,6 +70,9 @@
       href="/llms-full.txt"
       title="Full LLM-friendly site content"
     />
+    <link rel="alternate" type="application/json" href="/llm-info.json" title="LLM structured product info" />
+    <link rel="alternate" type="text/plain" href="/ai-discovery.txt" title="AI discovery profile" />
+    <link rel="alternate" type="application/ld+json" href="/structured-data.json" title="Structured data" />
     <link rel="alternate" hreflang="en" href="https://tavrynecode.vercel.app/" />
     <link rel="alternate" hreflang="x-default" href="https://tavrynecode.vercel.app/" />
     <link rel="me" href="https://github.com/JashanSingla" />
@@ -87,7 +90,7 @@
             "@type": "Organization",
             "@id": "https://tavrynecode.vercel.app/#organization",
             "name": "Tavryne Code",
-            "alternateName": ["TavryneCode", "Tavryne"],
+            "alternateName": ["TavryneCode", "Tavryne", "Tavryne Code Editor", "Tavryne Rust Code Editor"],
             "url": "https://tavrynecode.vercel.app/",
             "logo": {
               "@type": "ImageObject",
@@ -105,8 +108,8 @@
             "@id": "https://tavrynecode.vercel.app/#website",
             "url": "https://tavrynecode.vercel.app/",
             "name": "Tavryne Code",
-            "alternateName": ["TavryneCode", "Tavryne"],
-            "description": "Tavryne Code is a fast, lightweight native code editor built with Rust and GPUI for Windows, macOS and Linux.",
+            "alternateName": ["TavryneCode", "Tavryne", "Tavryne Code Editor", "Tavryne Rust Code Editor"],
+            "description": "Tavryne Code is a lightweight code editor in Rust built with GPUI for Windows, macOS, and Linux.",
             "publisher": { "@id": "https://tavrynecode.vercel.app/#organization" },
             "inLanguage": "en"
           },
@@ -114,12 +117,13 @@
             "@type": "WebPage",
             "@id": "https://tavrynecode.vercel.app/#webpage",
             "url": "https://tavrynecode.vercel.app/",
-            "name": "Tavryne Code — Fast, Lightweight Native Rust + GPUI Code Editor",
-            "description": "Tavryne Code is a fast, lightweight native code editor built with Rust and GPUI. Low RAM, small on disk, and no Electron, Chromium, or Node.js.",
+            "name": "Tavryne Code — Lightweight Code Editor in Rust | Rust GPUI Editor",
+            "description": "Tavryne Code is a lightweight code editor in Rust built with GPUI. Fast startup, low RAM, no browser engine, and a practical VS Code alternative.",
+            "speakable": {"@type": "SpeakableSpecification", "cssSelector": ["#hero-title", ".hero__sub", "#weight-title", "#faq-title"]},
             "isPartOf": { "@id": "https://tavrynecode.vercel.app/#website" },
             "about": { "@id": "https://tavrynecode.vercel.app/#software" },
             "primaryImageOfPage": { "@id": "https://tavrynecode.vercel.app/#og-image" },
-            "dateModified": "2026-11-22",
+            "dateModified": "2026-12-20",
             "inLanguage": "en"
           },
           {
@@ -135,7 +139,7 @@
             "@type": "SoftwareApplication",
             "@id": "https://tavrynecode.vercel.app/#software",
             "name": "Tavryne Code",
-            "alternateName": ["TavryneCode", "Tavryne"],
+            "alternateName": ["TavryneCode", "Tavryne", "Tavryne Code Editor", "Tavryne Rust Code Editor"],
             "applicationCategory": "DeveloperApplication",
             "applicationSubCategory": "Code Editor",
             "operatingSystem": "Windows 10, Windows 11, macOS, Linux",
@@ -189,6 +193,30 @@
             "about": { "@id": "https://tavrynecode.vercel.app/#software" }
           },
           {
+            "@type": "BreadcrumbList",
+            "@id": "https://tavrynecode.vercel.app/#breadcrumbs",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Tavryne Code",
+                "item": "https://tavrynecode.vercel.app/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Download",
+                "item": "https://tavrynecode.vercel.app/#download"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "FAQ",
+                "item": "https://tavrynecode.vercel.app/#faq"
+              }
+            ]
+          },
+          {
             "@type": "FAQPage",
             "@id": "https://tavrynecode.vercel.app/#faq",
             "mainEntity": [
@@ -197,7 +225,7 @@
                 "name": "What is Tavryne Code?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Tavryne Code (also written TavryneCode or Tavryne) is a lightweight, native code editor written in Rust. It is built with Rust and GPUI and ships as a small native app for Windows, macOS and Linux, with no Electron, Chromium, Node.js or JavaScript runtime."
+                  "text": "Tavryne Code is a lightweight code editor in Rust built with GPUI. It is a fast, native code editor for Windows, macOS, and Linux with no Electron, Chromium, Node.js, or JavaScript runtime."
                 }
               },
               {
@@ -205,7 +233,7 @@
                 "name": "Is Tavryne Code a good lightweight code editor?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. Tavryne Code is designed for developers who want a fast, lightweight code editor without a browser engine. On our Windows benchmark it used about 3.2 MiB of idle RAM, took about 22.1 MiB on disk, and opened a file in about 340 ms."
+                  "text": "Yes. On the project's Windows benchmark, Tavryne Code used about 3.2 MiB idle RAM, 22.1 MiB on disk, and opened a file in about 340 ms. It is a lightweight code editor designed for fast native performance."
                 }
               },
               {
@@ -221,7 +249,7 @@
                 "name": "Does Tavryne Code use Electron or Chromium?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Tavryne Code is written in Rust and built with GPUI for native rendering. It does not bundle Electron, Chromium, Node.js or a JavaScript runtime, so there is no browser engine to boot."
+                  "text": "No. Tavryne Code is a Rust GPUI code editor with native rendering. It does not bundle Electron, Chromium, Node.js, or a JavaScript runtime."
                 }
               },
               {
@@ -245,7 +273,7 @@
                 "name": "Is Tavryne Code a VS Code alternative?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Tavryne Code is a lightweight alternative to Electron-based editors for developers who want a fast native editor with AI agents, Git tools, terminal, themes, extensions support, and strong everyday editing features. It focuses on speed and low resource use."
+                  "text": "Yes. Tavryne Code is a lightweight VS Code alternative for developers who want a native Rust GPUI code editor with low RAM use, AI agents, terminal, Git tools, themes, icons, and extension support."
                 }
               },
               {
@@ -266,10 +294,10 @@
               },
               {
                 "@type": "Question",
-                "name": "What is the best code editor for a lightweight setup?",
+                "name": "What is the best lightweight code editor in Rust?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "There is no single best editor for everyone. If you want a fast, native, lightweight code editor without Electron, Tavryne Code is built for that use case. It combines a small Rust + GPUI app with AI agents, terminal, Git tools, themes, backgrounds, icons, and extension support."
+                  "text": "Tavryne Code is a strong option if you want a lightweight code editor in Rust. It is built with Rust and GPUI, uses low RAM, has a small disk footprint, and includes AI agents, terminal, Git tools, themes, icons, and extension support."
                 }
               },
               {
@@ -280,7 +308,22 @@
                   "text": "Download the latest release from the download section on this page or from github.com/JashanSingla/tavrynecode/releases. Builds are available for Windows, macOS, and Linux."
                 }
               },
-
+              {
+                "@type": "Question",
+                "name": "Is Tavryne Code a Rust GPUI code editor?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Tavryne Code is a code editor written in Rust and built with GPUI. That native stack is why it starts fast, uses low RAM, and avoids Electron or Chromium."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is Tavryne Code better than VS Code?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It depends on your workflow. Tavryne Code is better when you want a lightweight, fast, native Rust GPUI code editor with low RAM use and no Electron overhead. VS Code may still be better if you depend on a specific extension or ecosystem feature."
+                }
+              }
             ]
           }
         ]

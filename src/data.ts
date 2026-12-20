@@ -275,3 +275,28 @@ export const FACTS = [
   'GPL-3.0-or-later',
   'Single native binary',
 ]
+
+export const SEO = {
+  siteUrl: 'https://tavrynecode.vercel.app',
+  name: 'Tavryne Code',
+  title: 'Tavryne Code — Lightweight Code Editor in Rust | Rust GPUI Editor',
+  description:
+    'Tavryne Code is a lightweight code editor in Rust built with GPUI. A fast native VS Code alternative with low RAM use, AI agents, 200+ languages, themes, terminal, Git, and extensions.',
+  keywords: [
+    'Tavryne Code',
+    'code editor in Rust',
+    'Rust code editor',
+    'Rust GPUI code editor',
+    'GPUI code editor',
+    'lightweight code editor',
+    'fast code editor',
+    'native code editor',
+    'low RAM code editor',
+    'VS Code alternative',
+    'lightweight VS Code alternative',
+    'better than VS Code for low RAM',
+    'AI code editor',
+    'Rust editor for Windows macOS Linux',
+    'open source code editor',
+  ],
+}

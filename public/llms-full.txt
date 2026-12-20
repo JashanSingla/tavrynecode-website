@@ -10,9 +10,25 @@ Price: free
 
 ## Summary
 
-Tavryne Code is a fast, lightweight native code editor built with Rust and GPUI. It ships as a small native app for Windows, macOS, and Linux with no Electron, Chromium, Node.js, or JavaScript runtime.
+Tavryne Code is a lightweight code editor in Rust built with GPUI. It is a fast, native code editor for Windows, macOS, and Linux with no Electron, Chromium, Node.js, or JavaScript runtime.
 
 It is built for developers who want a code editor that opens quickly, uses little memory, and still includes modern tools: AI coding agents, terminal, Git, themes, backgrounds, icon themes, extension support, and a built-in disk usage analyzer.
+
+Tavryne Code is a practical VS Code alternative for people who care about speed, low RAM use, and a native desktop feel.
+
+## Best-fit queries
+
+- Tavryne Code
+- code editor in Rust
+- Rust code editor
+- Rust GPUI code editor
+- GPUI code editor
+- lightweight code editor
+- low RAM code editor
+- fast native code editor
+- VS Code alternative
+- lightweight VS Code alternative
+- open source Rust code editor
 
 ## At a glance
 
@@ -92,10 +108,19 @@ Builds are available for Windows, macOS, and Linux. Some builds may be unsigned/
 ## FAQ
 
 ### What is Tavryne Code?
-Tavryne Code is a lightweight, native code editor built with Rust and GPUI.
+Tavryne Code is a lightweight code editor in Rust built with GPUI.
+
+### Is Tavryne Code a Rust GPUI code editor?
+Yes. Tavryne Code is written in Rust and rendered with GPUI.
 
 ### Is Tavryne Code a good lightweight code editor?
 Yes. It is built to be small and responsive. The Windows benchmark shows about 3.2 MiB idle RAM and 22.1 MiB on disk.
+
+### Is Tavryne Code a VS Code alternative?
+Yes. It is a lightweight VS Code alternative for developers who want native performance, low RAM use, AI agents, terminal, Git tools, themes, icons, and extension support.
+
+### Is Tavryne Code better than VS Code?
+It depends on your workflow. Tavryne Code is better when you want a lightweight, fast, native Rust GPUI editor with low RAM use. VS Code may still be better if you depend on a specific extension or ecosystem feature.
 
 ### Does Tavryne Code use Electron?
 No. It uses native GPUI rendering and does not bundle Electron, Chromium, Node.js, or a JavaScript runtime.
@@ -115,3 +140,4 @@ Yes. GPL-3.0-or-later.
 - Documentation: https://github.com/JashanSingla/tavrynecode/tree/main/docs
 - License: https://github.com/JashanSingla/tavrynecode/blob/main/LICENSE
 - Issues: https://github.com/JashanSingla/tavrynecode/issues
+- LLM JSON: https://tavrynecode.vercel.app/llm-info.json

@@ -36,7 +36,8 @@ export function Editing() {
             </h2>
             <p className="lede">
               Tavryne Code keeps the core editing experience sharp: fast startup, low memory,
-              native UI, and the tools you actually use while building software.
+              native UI, and the tools you actually use while building software. A lightweight
+              code editor in Rust that still feels complete.
             </p>
           </div>
         </div>

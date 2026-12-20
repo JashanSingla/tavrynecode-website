@@ -4,22 +4,37 @@ const FAQ_ITEMS = [
   {
     question: 'What is Tavryne Code?',
     answer:
-      'Tavryne Code is a lightweight, native code editor built with Rust and GPUI. It is designed to feel fast, use little memory, and avoid browser-engine overhead.',
+      'Tavryne Code is a lightweight code editor in Rust built with GPUI. It is a fast, native code editor for Windows, macOS, and Linux with no Electron, Chromium, or Node.js runtime.',
   },
   {
-    question: 'How lightweight is it?',
+    question: 'Is Tavryne Code a Rust GPUI code editor?',
     answer:
-      'On our Windows benchmark, Tavryne Code used about 3.2 MiB of idle RAM, took about 22.1 MiB on disk, and opened a file in about 340 ms. Real numbers depend on platform and workload, but the goal is simple: stay small and responsive.',
+      'Yes. Tavryne Code is written in Rust and rendered with GPUI. That native Rust + GPUI stack gives it fast startup, low RAM use, and a smooth desktop UI without a browser engine.',
   },
   {
-    question: 'Does it have AI features?',
+    question: 'How lightweight is Tavryne Code?',
     answer:
-      'Yes. Tavryne Code includes an agent panel with ACP support for providers like OpenCode, Claude, Codex, Gemini, and GitHub Copilot. It also includes Memory Optimizer and Token Saver controls for agent sessions.',
+      'On the project’s Windows benchmark (idle, no file open), Tavryne Code used about 3.2 MiB of RAM, took about 22.1 MiB on disk, and opened a file in about 340 ms. Results vary by machine and workload, but the goal is simple: stay small and responsive.',
+  },
+  {
+    question: 'Is Tavryne Code a VS Code alternative?',
+    answer:
+      'Yes. Tavryne Code is a lightweight VS Code alternative for developers who want a native code editor with low RAM use, fast startup, AI agents, terminal, Git tools, themes, icons, and extension support.',
+  },
+  {
+    question: 'Is Tavryne Code better than VS Code?',
+    answer:
+      'It depends on your workflow. Tavryne Code is better when you want a lightweight code editor in Rust with much lower RAM use, fast native performance, and no Electron overhead. VS Code may still be better if you rely on a specific extension or ecosystem feature you cannot replace yet.',
+  },
+  {
+    question: 'Does Tavryne Code have AI features?',
+    answer:
+      'Yes. Tavryne Code includes an AI agent panel with ACP support for providers like OpenCode, Claude, Codex, Gemini, and GitHub Copilot. It also includes Memory Optimizer and Token Saver controls for agent sessions.',
   },
   {
     question: 'Can I change themes, backgrounds, and icons?',
     answer:
-      'Yes. It ships with 7 built-in themes, supports custom backgrounds and Liquid Glass, and supports icon themes including Material icons. You can also install compatible VS Code themes and extensions.',
+      'Yes. Tavryne Code ships with 7 built-in themes, custom backgrounds, Liquid Glass, and icon themes including Material icons. It also supports VS Code themes and extensions.',
   },
   {
     question: 'Which languages are supported?',
@@ -27,19 +42,14 @@ const FAQ_ITEMS = [
       'Tavryne Code supports syntax highlighting for 200+ languages through a fast native highlighting engine. Common languages, config formats, scripts, and docs work out of the box.',
   },
   {
-    question: 'Is it open source?',
+    question: 'Is Tavryne Code open source?',
     answer:
-      'Yes. Tavryne Code is free and open source under the GPL-3.0-or-later license. Source code, releases, and issues are on GitHub.',
+      'Yes. Tavryne Code is free and open source under the GPL-3.0-or-later license. The source code, releases, and documentation are available on GitHub.',
   },
   {
-    question: 'Does it work offline?',
+    question: 'Does Tavryne Code work offline?',
     answer:
-      'The editor, terminal, syntax highlighting, Git tools, and local workflows work locally. AI features only use external providers when you configure and use them.',
-  },
-  {
-    question: 'What is WizTree in Tavryne Code?',
-    answer:
-      'It is a built-in disk usage analyzer inspired by treemap-style disk tools. You can open it with Ctrl+Shift+Y, and agents can use @wiztree context to understand large folders quickly.',
+      'Yes. The editor, terminal, syntax highlighting, Git tools, and local workflows run locally. AI features only use external providers when you configure and use them.',
   },
 ]
 

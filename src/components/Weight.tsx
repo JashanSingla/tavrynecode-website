@@ -36,11 +36,12 @@ export function Weight() {
           <p className="label">01 / Performance</p>
           <div className="section-head__body">
             <h2 className="h2" id="weight-title">
-              Built with GPUI. Measured small.
+              Lightweight by design. Fast by benchmark.
             </h2>
             <p className="lede">
-              Tavryne Code is a native Rust editor rendered with GPUI. No Electron, no Chromium,
-              no web runtime. The result is fast startup, low idle memory, and a small download.
+              Tavryne Code is a native Rust GPUI code editor. No Electron, no Chromium,
+              no web runtime. That means fast startup, low idle memory, and a download that
+              feels closer to a tool than an app platform.
             </p>
           </div>
         </div>
@@ -116,6 +117,15 @@ export function Weight() {
                 Benchmark details
               </a>
             </p>
+          </div>
+
+          <div className="weight__compare" aria-label="Tavryne Code compared with common editor choices">
+            <p className="weight__compare-title">Why developers look for a VS Code alternative</p>
+            <ul className="weight__compare-list">
+              <li><strong>Need lower RAM use?</strong> Tavryne Code is a lightweight code editor in Rust with ~3.2 MiB idle RAM on our Windows benchmark.</li>
+              <li><strong>Want native speed?</strong> Built with Rust + GPUI, not Electron or Chromium.</li>
+              <li><strong>Still need real tools?</strong> AI agents, terminal, Git, themes, icons, extensions, and 200+ languages are built in.</li>
+            </ul>
           </div>
         </div>
       </div>

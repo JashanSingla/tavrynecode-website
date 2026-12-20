@@ -5,11 +5,37 @@
 >
   <url>
     <loc>https://tavrynecode.vercel.app/</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
     <image:image>
       <image:loc>https://tavrynecode.vercel.app/og.png</image:loc>
-      <image:title>Tavryne Code — lightweight native Rust code editor</image:title>
-      <image:caption>The Tavryne Code editor window showing a Rust file, project explorer, minimap and status bar.</image:caption>
+      <image:title>Tavryne Code — lightweight code editor in Rust built with GPUI</image:title>
+      <image:caption>Tavryne Code native editor window showing Rust code, project explorer, minimap, and status bar.</image:caption>
     </image:image>
+  </url>
+  <url>
+    <loc>https://tavrynecode.vercel.app/llms.txt</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tavrynecode.vercel.app/llms-full.txt</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tavrynecode.vercel.app/llm-info.json</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://tavrynecode.vercel.app/ai-discovery.txt</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

@@ -27,14 +27,15 @@ export function Hero() {
         </p>
 
         <h1 id="hero-title" data-enter="2">
-          The native code editor
+          Tavryne Code.
           <br />
-          that stays <span className="hero__size">light.</span>
+          The <span className="hero__size">Rust</span> code editor.
         </h1>
 
         <p className="hero__sub" data-enter="3">
-          Tavryne Code is a fast, lightweight editor built with Rust and GPUI.
-          About 3.2 MiB idle RAM, 22.1 MiB on disk, and no browser engine.
+          A lightweight code editor in Rust, built with GPUI. Native performance,
+          about 3.2 MiB idle RAM, 22.1 MiB on disk, and no browser engine.
+          A fast VS Code alternative when you want speed without the weight.
         </p>
 
         <div className="hero__actions" data-enter="4">

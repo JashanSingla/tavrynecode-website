@@ -1,0 +1,17 @@
+/* TEAM */
+Project: Tavryne Code
+Website: https://tavrynecode.vercel.app/
+Repository: https://github.com/JashanSingla/tavrynecode
+Contact: https://github.com/JashanSingla/tavrynecode/issues
+
+/* PRODUCT */
+Name: Tavryne Code
+Type: Lightweight native code editor
+Built with: Rust + GPUI
+Platforms: Windows, macOS, Linux
+License: GPL-3.0-or-later
+
+/* SITE */
+Stack: Vite, React, TypeScript, hand-authored CSS
+Language: English
+Hosting: Vercel

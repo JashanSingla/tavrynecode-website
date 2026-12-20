@@ -1,5 +1,7 @@
 # Tavryne Code — https://tavrynecode.vercel.app/
-# LLM-friendly summary: https://tavrynecode.vercel.app/llms.txt
+# Canonical: https://tavrynecode.vercel.app/
+# LLM summary: https://tavrynecode.vercel.app/llms.txt
+# Full LLM content: https://tavrynecode.vercel.app/llms-full.txt
 
 User-agent: *
 Allow: /
@@ -13,8 +15,14 @@ User-agent: DuckDuckBot
 Allow: /
 User-agent: Applebot
 Allow: /
+User-agent: Slurp
+Allow: /
+User-agent: YandexBot
+Allow: /
+User-agent: Baiduspider
+Allow: /
 
-# AI assistants and answer engines
+# AI assistants / answer engines / crawlers
 User-agent: GPTBot
 Allow: /
 User-agent: OAI-SearchBot
@@ -33,6 +41,8 @@ User-agent: Perplexity-User
 Allow: /
 User-agent: Google-Extended
 Allow: /
+User-agent: GoogleOther
+Allow: /
 User-agent: Applebot-Extended
 Allow: /
 User-agent: Amazonbot
@@ -43,11 +53,20 @@ User-agent: YouBot
 Allow: /
 User-agent: meta-externalagent
 Allow: /
+User-agent: FacebookBot
+Allow: /
 User-agent: CCBot
 Allow: /
 User-agent: Bytespider
 Allow: /
 User-agent: cohere-ai
 Allow: /
+User-agent: AI2Bot
+Allow: /
+User-agent: Diffbot
+Allow: /
+User-agent: ImagesiftBot
+Allow: /
 
 Sitemap: https://tavrynecode.vercel.app/sitemap.xml
+Host: https://tavrynecode.vercel.app
