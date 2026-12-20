@@ -72,8 +72,8 @@
       "@id": "https://tavrynecode.vercel.app/#og-image",
       "url": "https://tavrynecode.vercel.app/og.png",
       "contentUrl": "https://tavrynecode.vercel.app/og.png",
-      "width": 1181,
-      "height": 618,
+      "width": 1200,
+      "height": 630,
       "caption": "The Tavryne Code lightweight native Rust code editor showing a Rust file, project explorer, minimap and status bar."
     },
     {
