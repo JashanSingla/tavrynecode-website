@@ -20,7 +20,7 @@ Tavryne Code is a native, Rust-first code editor shipped as a single binary. It 
 
 ## Positioning
 
-The editor is the executable. No Electron, no Chromium, no JavaScript frontend, no Node.js or Python runtime. The full portable Windows build is 4.1 MB and the universal macOS build is 9.5 MB. The mechanism is a first-party Rust stack: native egui/eframe rendering, rope-backed buffers, semantic syntax tokens, and a terminal built on `portable-pty` and `alacritty_terminal`.
+The editor is the executable. No Electron, no Chromium, no JavaScript frontend, no Node.js or Python runtime. Tavryne Code is built with Rust and GPUI for native rendering, with a lightweight footprint (about 3.2 MiB idle RAM and 22.1 MiB on disk in the project's Windows benchmark).
 
 ## Operating Context
 
@@ -28,16 +28,16 @@ Downloaded from GitHub Releases as an installer, DMG, `.deb`, AppImage, or porta
 
 ## Capabilities and Constraints
 
-- 16 embedded languages: Rust, C, C++, Python, Java, JavaScript, TypeScript, HTML, CSS, JSON, TOML, YAML, Markdown, Bash, SQL, R.
-- Four built-in themes: Midnight, Obsidian, Light, Ocean; drop-in TOML themes.
+- 200+ languages via native syntax highlighting, including: Rust, C, C++, Python, Java, JavaScript, TypeScript, HTML, CSS, JSON, TOML, YAML, Markdown, Bash, SQL, R.
+- Seven built-in themes, custom backgrounds, Liquid Glass, and icon themes; compatible VS Code themes/extensions supported.
 - Rope-backed editing, multiple cursors, column selection, undo/redo, bracket matching, auto-close pairs, auto-indent, comment toggling, line duplication and movement.
 - Document and workspace find/replace with literal and regex modes, case and whole-word toggles, gitignore-aware search, per-file preview.
 - Integrated terminal, two-pane split editing, project explorer, quick open, command palette, go-to-line, status bar.
 - Native formatters for JSON, TOML, YAML, Markdown, CSS/SCSS; adapters for `rustfmt`, `clang-format`, `black`, `prettier`; format-on-save and diff preview.
-- Git status indicators, portable mode, TOML settings and keybindings with live reload.
-- CodeRun install, discovery, run and stop.
-- Builds are not code-signed on Windows and not signed or notarized on macOS for v1.1.1. The site must state this plainly.
-- No published startup-time or memory benchmarks; do not invent them.
+- Git tools, built-in disk analyzer, integrated terminal, and configurable settings.
+- Run/stop active file workflow (F5 / Shift+F5) and integrated terminal.
+- Some builds may be unsigned/notarized depending on platform/release. The site should state this plainly and link checksums.
+- Use benchmark numbers only from the main Tavryne Code README / published benchmark artifacts.
 - No testimonials, customer logos, press, or pricing exist; do not fabricate them.
 
 ## Brand Commitments
@@ -45,7 +45,7 @@ Downloaded from GitHub Releases as an installer, DMG, `.deb`, AppImage, or porta
 - Name: Tavryne Code. Binary/launcher: `tavryne`, `tavrynecode`.
 - Tagline: "Code without the weight. Built in Rust. Designed for developers."
 - Existing mark: `assets/icons/tavryne.svg` from the product repository.
-- License: MIT.
+- License: GPL-3.0-or-later.
 - Reference cited by the user: code.visualstudio.com, as a craft bar rather than a visual world to copy.
 - The site must remain truthful about unsigned builds and real download sizes.
 
