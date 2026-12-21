@@ -145,7 +145,7 @@ export function AutumnSequence() {
         updateLoaderUi(100)
         setReady(true)
         if (loaderRef.current) loaderRef.current.setAttribute('data-ready', 'true')
-        if (!prefersReducedMotion()) startBackgroundLoad()
+        if (!reduced) startBackgroundLoad()
       }
 
       const updateLoadPercent = () => {
