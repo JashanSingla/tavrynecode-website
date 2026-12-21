@@ -75,10 +75,12 @@ function drawCover(
 }
 
 export function AutumnSequence() {
-  const containerRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const loaderRef = useRef<HTMLDivElement | null>(null)
+  const valueRef = useRef<HTMLSpanElement | null>(null)
+  const fillRef = useRef<HTMLSpanElement | null>(null)
+  const barRef = useRef<HTMLDivElement | null>(null)
   const [mounted, setMounted] = useState(false)
-  const [loadPercent, setLoadPercent] = useState(0)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -127,18 +129,28 @@ export function AutumnSequence() {
       const MAX_CONCURRENT = mobile ? 4 : 6
       const NEAR_WINDOW_BEHIND = mobile ? 16 : 24
       const NEAR_WINDOW_AHEAD = mobile ? 40 : 72
+      const MAX_CACHE = mobile ? 180 : 260
+      const PROTECTED_WINDOW = mobile ? 48 : 72
+
+      const updateLoaderUi = (pct: number) => {
+        const clampedPct = clamp(pct, 0, 100)
+        if (valueRef.current) valueRef.current.textContent = `${clampedPct}%`
+        if (fillRef.current) fillRef.current.style.transform = `scaleX(${clampedPct / 100})`
+        if (barRef.current) barRef.current.setAttribute('aria-valuenow', String(clampedPct))
+      }
 
       const markReady = () => {
         if (initialReady || destroyed) return
         initialReady = true
-        setLoadPercent(100)
+        updateLoaderUi(100)
         setReady(true)
-        startBackgroundLoad()
+        if (loaderRef.current) loaderRef.current.setAttribute('data-ready', 'true')
+        if (!prefersReducedMotion()) startBackgroundLoad()
       }
 
       const updateLoadPercent = () => {
         const pct = Math.min(100, Math.round((settledInitial / INITIAL_FRAMES) * 100))
-        setLoadPercent(pct)
+        updateLoaderUi(pct)
       }
 
       const scheduleDraw = () => {
@@ -206,7 +218,7 @@ export function AutumnSequence() {
       const decodeImage = (index: number, img: HTMLImageElement) => {
         if (decoded.has(index) || !img.decode) return
         // Decode to reduce first-draw jank. Safe to ignore failures.
-        img
+        void img
           .decode()
           .then(() => {
             if (destroyed) return
@@ -225,13 +237,13 @@ export function AutumnSequence() {
       const onImageSettled = (index: number) => {
         if (index <= INITIAL_FRAMES) {
           settledInitial += 1
-          updateLoadPercent()
+          if (!initialReady) updateLoadPercent()
           if (settledInitial >= INITIAL_FRAMES) markReady()
         }
-        pumpQueue()
       }
 
       const deferredQueue: Array<{ index: number; priority: 'high' | 'low' }> = []
+      const queued = new Set<number>()
 
       const pumpDeferred = () => {
         if (destroyed) return
@@ -239,10 +251,12 @@ export function AutumnSequence() {
         for (let i = 0; i < deferredQueue.length && activeLoads < MAX_CONCURRENT; ) {
           const item = deferredQueue[i]
           if (!item || requested.has(item.index) || failed.has(item.index)) {
+            queued.delete(item?.index ?? -1)
             deferredQueue.splice(i, 1)
             continue
           }
           deferredQueue.splice(i, 1)
+          queued.delete(item.index)
           requestFrameNow(item.index, item.priority)
         }
       }
@@ -270,19 +284,25 @@ export function AutumnSequence() {
           if (destroyed) return
           activeLoads -= 1
           failed.delete(index)
-          decodeImage(index, img)
+          // Decode only near the active frame to limit memory/CPU pressure.
+          if (Math.abs(index - currentFrame) <= NEAR_WINDOW_AHEAD) {
+            decodeImage(index, img)
+          }
           maybeDrawIfCurrent(index)
           onImageSettled(index)
           pumpDeferred()
+          pumpQueue()
         }
 
         img.onerror = () => {
           if (destroyed) return
           activeLoads -= 1
           failed.add(index)
+          requested.delete(index)
           // Count as settled so initial loading can't hang on a broken frame.
           onImageSettled(index)
           pumpDeferred()
+          pumpQueue()
         }
 
         img.src = frameUrl(index)
@@ -291,9 +311,10 @@ export function AutumnSequence() {
       const requestFrame = (index: number, priority: 'high' | 'low' = 'low') => {
         if (destroyed) return
         if (index < 1 || index > TOTAL_FRAMES) return
-        if (requested.has(index) || failed.has(index)) return
+        if (requested.has(index) || failed.has(index) || queued.has(index)) return
         if (activeLoads >= MAX_CONCURRENT) {
           // Queue instead of dropping so initial/background preloads actually happen.
+          queued.add(index)
           deferredQueue.push({ index, priority })
           return
         }
@@ -312,7 +333,7 @@ export function AutumnSequence() {
 
         const push = (i: number) => {
           if (i < 1 || i > TOTAL_FRAMES) return
-          if (seen.has(i) || requested.has(i) || failed.has(i)) return
+          if (seen.has(i) || requested.has(i) || failed.has(i) || queued.has(i)) return
           seen.add(i)
           backgroundQueue.push(i)
         }
@@ -328,6 +349,8 @@ export function AutumnSequence() {
       const pumpQueue = () => {
         if (destroyed || !initialReady) return
         if (activeLoads >= MAX_CONCURRENT) return
+        pumpDeferred()
+        if (activeLoads >= MAX_CONCURRENT) return
 
         // Rebuild queue occasionally to keep it centered around current frame.
         if (backgroundQueue.length === 0 || backgroundCursor >= backgroundQueue.length) {
@@ -337,21 +360,50 @@ export function AutumnSequence() {
         while (activeLoads < MAX_CONCURRENT && backgroundCursor < backgroundQueue.length) {
           const next = backgroundQueue[backgroundCursor++]
           if (next == null) break
-          if (requested.has(next) || failed.has(next)) continue
+          if (requested.has(next) || failed.has(next) || queued.has(next)) continue
           requestFrame(next, 'low')
+        }
+      }
+
+      const pruneCache = (frame: number) => {
+        // Keep a rolling window in memory to avoid unbounded growth on long sessions.
+        const protectedStart = clamp(frame - PROTECTED_WINDOW, 1, TOTAL_FRAMES)
+        const protectedEnd = clamp(frame + PROTECTED_WINDOW, 1, TOTAL_FRAMES)
+        let cached = 0
+        for (let i = 1; i <= TOTAL_FRAMES; i += 1) {
+          if (images[i]) cached += 1
+        }
+        if (cached <= MAX_CACHE) return
+
+        for (let i = 1; i <= TOTAL_FRAMES && cached > MAX_CACHE; i += 1) {
+          if (i >= protectedStart && i <= protectedEnd) continue
+          if (i === drawnFrame || i === currentFrame) continue
+          const img = images[i]
+          if (!img) continue
+          // Don't evict in-flight requests; handlers are still needed for load accounting.
+          if (!img.complete) continue
+          img.onload = null
+          img.onerror = null
+          // Drop decoded bitmap reference; browser HTTP cache can still serve re-requests.
+          images[i] = undefined
+          requested.delete(i)
+          decoded.delete(i)
+          failed.delete(i)
+          cached -= 1
         }
       }
 
       const ensureNearWindow = (frame: number) => {
         const start = clamp(frame - NEAR_WINDOW_BEHIND, 1, TOTAL_FRAMES)
         const end = clamp(frame + NEAR_WINDOW_AHEAD, 1, TOTAL_FRAMES)
-        // Prioritize forward frames.
+        // Prioritize the active frame and a small forward window.
         for (let i = frame; i <= end; i += 1) {
           if (!requested.has(i)) requestFrame(i, i <= frame + 12 ? 'high' : 'low')
         }
         for (let i = frame - 1; i >= start; i -= 1) {
           if (!requested.has(i)) requestFrame(i, 'low')
         }
+        pruneCache(frame)
         if (initialReady) pumpQueue()
       }
 
@@ -362,11 +414,22 @@ export function AutumnSequence() {
         pumpQueue()
       }
 
-      // Initial preload: first 150 frames.
+      const reduced = prefersReducedMotion()
+
+      // Initial preload: first 150 frames (or just frame 1 for reduced motion).
       // Request frame 1 first so it can render immediately.
+      updateLoaderUi(0)
       requestFrame(1, 'high')
-      for (let i = 2; i <= INITIAL_FRAMES; i += 1) {
-        requestFrame(i, i <= 24 ? 'high' : 'low')
+
+      if (reduced) {
+        // Static fallback: no scroll-driven animation, no need to preload sequence.
+        settledInitial = INITIAL_FRAMES - 1
+        updateLoaderUi(100)
+        markReady()
+      } else {
+        for (let i = 2; i <= INITIAL_FRAMES; i += 1) {
+          requestFrame(i, i <= 24 ? 'high' : 'low')
+        }
       }
 
       // Fallback: don't block forever if some images fail/hang.
@@ -374,16 +437,19 @@ export function AutumnSequence() {
         if (!initialReady) markReady()
       }, 12000)
 
-      const reduced = prefersReducedMotion()
-
+      let resizeRaf = 0
       const onResize = () => {
-        // Resize only affects rendering, not frame selection.
-        drawnFrame = 0
-        if (trigger) trigger.refresh()
-        scheduleDraw()
+        if (resizeRaf) return
+        resizeRaf = window.requestAnimationFrame(() => {
+          resizeRaf = 0
+          // Resize only affects rendering, not frame selection.
+          drawnFrame = 0
+          if (trigger) trigger.refresh()
+          scheduleDraw()
+        })
       }
 
-      window.addEventListener('resize', onResize)
+      window.addEventListener('resize', onResize, { passive: true })
 
       if (reduced) {
         // Static fallback: show frame 1, no scroll-driven animation.
@@ -423,6 +489,7 @@ export function AutumnSequence() {
       cleanup = () => {
         window.clearTimeout(readyTimeout)
         window.removeEventListener('resize', onResize)
+        if (resizeRaf) window.cancelAnimationFrame(resizeRaf)
         if (rafId) window.cancelAnimationFrame(rafId)
         if (trigger) trigger.kill()
         // Clear image callbacks to release references.
@@ -431,8 +498,16 @@ export function AutumnSequence() {
           if (img) {
             img.onload = null
             img.onerror = null
+            img.src = ''
           }
+          images[i] = undefined
         }
+        requested.clear()
+        queued.clear()
+        decoded.clear()
+        failed.clear()
+        deferredQueue.length = 0
+        backgroundQueue.length = 0
       }
     })()
 
@@ -444,7 +519,7 @@ export function AutumnSequence() {
 
   return (
     <>
-      <div ref={containerRef} className="autumn-sequence" aria-hidden="true">
+      <div className="autumn-sequence" aria-hidden="true">
         <div className="autumn-sequence__sticky">
           <canvas ref={canvasRef} className="autumn-sequence__canvas" />
           <div className="autumn-sequence__scrim" />
@@ -452,6 +527,7 @@ export function AutumnSequence() {
       </div>
       {mounted && (
         <div
+          ref={loaderRef}
           className="autumn-loader"
           data-ready={ready ? 'true' : 'false'}
           aria-hidden={ready ? 'true' : 'false'}
@@ -460,17 +536,18 @@ export function AutumnSequence() {
             <span className="autumn-loader__eyebrow">Tavryne Code</span>
             <div className="autumn-loader__row">
               <span className="autumn-loader__label">Loading autumn sequence</span>
-              <span className="autumn-loader__value">{loadPercent}%</span>
+              <span ref={valueRef} className="autumn-loader__value">0%</span>
             </div>
             <div
+              ref={barRef}
               className="autumn-loader__bar"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={loadPercent}
+              aria-valuenow={0}
               aria-label="Loading animation frames"
             >
-              <span className="autumn-loader__fill" style={{ transform: `scaleX(${loadPercent / 100})` }} />
+              <span ref={fillRef} className="autumn-loader__fill" style={{ transform: 'scaleX(0)' }} />
             </div>
             <p className="autumn-loader__note">Scroll to move through the scene.</p>
           </div>

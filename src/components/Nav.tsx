@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LINKS, PLATFORM_META } from '../data'
-import { usePlatform, useScrollProgress } from '../hooks'
+import { usePlatform, useScrolled } from '../hooks'
 import { getPlatformDownloads, useRelease } from '../release'
 import {
   ArrowUpRight,
@@ -21,14 +21,41 @@ const NAV_LINKS = [
 ]
 
 export function Nav() {
-  const progress = useScrollProgress()
   const platform = usePlatform()
+  const scrolled = useScrolled(18)
   const [open, setOpen] = useState(false)
+  const progressRef = useRef<HTMLSpanElement | null>(null)
   const release = useRelease()
   const downloads = platform === 'other' ? null : getPlatformDownloads(release, platform)
   const downloadHref = downloads?.primary.url ?? release.htmlUrl
   const downloadLabel =
     platform === 'other' ? 'Download' : `Download for ${PLATFORM_META[platform].name}`
+
+  useEffect(() => {
+    const bar = progressRef.current
+    if (!bar) return
+
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      bar.style.transform = `scaleX(${progress})`
+    }
+    const onScroll = () => {
+      if (raf) return
+      raf = window.requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (raf) window.cancelAnimationFrame(raf)
+    }
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -45,7 +72,7 @@ export function Nav() {
   }, [open])
 
   return (
-    <header className="nav" data-open={open ? 'true' : 'false'}>
+    <header className="nav" data-open={open ? 'true' : 'false'} data-scrolled={scrolled ? 'true' : 'false'}>
       <div className="shell nav__inner">
         <a className="nav__brand" href="#top" aria-label="Tavryne Code home">
           <Logo size={26} />
@@ -96,11 +123,7 @@ export function Nav() {
         </div>
       </div>
 
-      <span
-        className="nav__progress"
-        style={{ transform: `scaleX(${progress})` }}
-        aria-hidden="true"
-      />
+      <span ref={progressRef} className="nav__progress" aria-hidden="true" />
 
       <div className="nav__mobile" id="mobile-menu" hidden={!open}>
         <nav className="nav__mobile-inner" aria-label="Mobile">
