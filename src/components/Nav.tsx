@@ -30,8 +30,13 @@ export function Nav() {
   const platform = usePlatform()
   const scrolled = useScrolled(18)
   const [open, setOpen] = useState(false)
-  const [soundOn, setSoundOn] = useState(false)
+  // Default is ON (user can turn off). Actual playback starts on first explicit interaction.
+  const [soundEnabled, setSoundEnabled] = useState(true)
+  const [soundPlaying, setSoundPlaying] = useState(false)
   const [soundPending, setSoundPending] = useState(false)
+  const [soundHint, setSoundHint] = useState(
+    'Forest ambience is on by default. It starts after your first interaction. Use this control to turn it off.',
+  )
   const progressRef = useRef<HTMLSpanElement | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const fadeRafRef = useRef<number | null>(null)
@@ -83,6 +88,25 @@ export function Nav() {
   }, [open])
 
   useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    audio.volume = 0
+    audio.loop = true
+
+    const onError = () => {
+      soundIntentRef.current = false
+      setSoundPending(false)
+      setSoundPlaying(false)
+      setSoundEnabled(false)
+      setSoundHint('Forest ambience could not be loaded.')
+    }
+    audio.addEventListener('error', onError)
+    return () => {
+      audio.removeEventListener('error', onError)
+    }
+  }, [])
+
+  useEffect(() => {
     return () => {
       soundIntentRef.current = false
       if (fadeRafRef.current != null) {
@@ -92,9 +116,6 @@ export function Nav() {
       const audio = audioRef.current
       if (audio) {
         audio.pause()
-        audio.src = ''
-        audio.load()
-        audioRef.current = null
       }
     }
   }, [])
@@ -134,58 +155,29 @@ export function Nav() {
     fadeRafRef.current = window.requestAnimationFrame(step)
   }
 
-  const ensureAudio = () => {
-    let audio = audioRef.current
-    if (audio) return audio
-    audio = new Audio(AMBIENCE_SRC)
-    audio.loop = true
-    audio.preload = 'auto'
-    audio.volume = 0
-    audio.addEventListener('error', () => {
-      // Keep UI truthful if playback/file fails.
-      soundIntentRef.current = false
-      setSoundPending(false)
-      setSoundOn(false)
-    })
-    audioRef.current = audio
-    return audio
-  }
-
-  const toggleSound = async () => {
-    if (soundPending) return
-
-    if (soundOn) {
-      soundIntentRef.current = false
-      const audio = audioRef.current
-      if (!audio) {
-        setSoundOn(false)
-        return
-      }
-      fadeVolume(audio, audio.volume, 0, AMBIENCE_FADE_MS, () => {
-        audio.pause()
-        // Keep position/loop state; next play resumes the same ambience.
-      })
-      setSoundOn(false)
-      return
-    }
-
-    const audio = ensureAudio()
+  const playAmbience = async () => {
+    const audio = audioRef.current
+    if (!audio || soundPending || soundPlaying) return
     soundIntentRef.current = true
     setSoundPending(true)
     try {
       audio.loop = true
-      audio.volume = 0
-      // Start only after explicit user interaction (this click handler).
+      if (audio.volume > AMBIENCE_TARGET_VOLUME) audio.volume = 0
+      // Playback starts only from an explicit user interaction (gesture handlers/click).
       await audio.play()
       if (!soundIntentRef.current) {
         audio.pause()
         return
       }
       fadeVolume(audio, audio.volume, AMBIENCE_TARGET_VOLUME, AMBIENCE_FADE_MS)
-      setSoundOn(true)
+      setSoundPlaying(true)
+      setSoundEnabled(true)
+      setSoundHint('Forest ambience is on by default. Click to turn it off.')
     } catch {
       soundIntentRef.current = false
-      setSoundOn(false)
+      setSoundPlaying(false)
+      // Keep enabled intent if this was an auto-attempt; user can click the control.
+      setSoundHint('Sound is on by default. Click the sound control to enable playback.')
       try {
         audio.pause()
       } catch {
@@ -196,16 +188,83 @@ export function Nav() {
     }
   }
 
+  const pauseAmbience = (userInitiated: boolean) => {
+    soundIntentRef.current = false
+    const audio = audioRef.current
+    if (!audio) {
+      setSoundPlaying(false)
+      if (userInitiated) {
+        setSoundEnabled(false)
+        setSoundHint('Forest ambience is off. Click to turn it on.')
+      }
+      return
+    }
+    fadeVolume(audio, audio.volume, 0, AMBIENCE_FADE_MS, () => {
+      audio.pause()
+    })
+    setSoundPlaying(false)
+    if (userInitiated) {
+      setSoundEnabled(false)
+      setSoundHint('Forest ambience is off. Click to turn it on.')
+    }
+  }
+
+  // Default ON: start on the first explicit site interaction (autoplay policies require a gesture).
+  useEffect(() => {
+    if (!soundEnabled || soundPlaying || soundPending) return
+
+    const startOnGesture = (event: Event) => {
+      const target = event.target as HTMLElement | null
+      // Let the sound toggle handle its own click without a conflicting auto-start.
+      if (target?.closest('[data-sound-toggle="true"]')) return
+      void playAmbience()
+    }
+
+    window.addEventListener('pointerdown', startOnGesture, { passive: true })
+    window.addEventListener('keydown', startOnGesture)
+    window.addEventListener('touchstart', startOnGesture, { passive: true })
+    return () => {
+      window.removeEventListener('pointerdown', startOnGesture)
+      window.removeEventListener('keydown', startOnGesture)
+      window.removeEventListener('touchstart', startOnGesture)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [soundEnabled, soundPlaying, soundPending])
+
+  const toggleSound = async () => {
+    if (soundPending) return
+
+    // Toggle enabled state. Default is ON; clicking turns it off.
+    if (soundEnabled) {
+      setSoundEnabled(false)
+      pauseAmbience(true)
+      return
+    }
+
+    setSoundEnabled(true)
+    setSoundHint('Forest ambience is on. Click to turn it off.')
+    await playAmbience()
+  }
+
+  const soundLabel = !soundEnabled ? 'Sound off' : soundPlaying ? 'Sound on' : 'Sound on'
+  const soundAria = soundEnabled
+    ? 'Turn forest ambience off'
+    : 'Turn forest ambience on'
+
   return (
     <header className="nav" data-open={open ? 'true' : 'false'} data-scrolled={scrolled ? 'true' : 'false'}>
       <div className="shell nav__inner">
         <a className="nav__brand" href="#top" aria-label="Tavryne Code home">
-          <Logo size={26} />
-          <span className="nav__name">
-            Tavryne <span>Code</span>
+          <span className="nav__brand-mark">
+            <Logo size={24} />
           </span>
-          <span className="nav__version" aria-label={`Latest release ${release.tag}`}>
-            {release.tag}
+          <span className="nav__brand-copy">
+            <span className="nav__name">
+              Tavryne <span>Code</span>
+            </span>
+            <span className="nav__version" aria-label={`Latest release ${release.tag}`}>
+              {release.tag}
+            </span>
           </span>
         </a>
 
@@ -218,47 +277,54 @@ export function Nav() {
         </nav>
 
         <div className="nav__actions">
-          <button
-            type="button"
-            className="nav__sound"
-            data-on={soundOn ? 'true' : 'false'}
-            aria-pressed={soundOn}
-            aria-label={soundOn ? 'Mute forest ambience' : 'Play forest ambience'}
-            title={soundOn ? 'Sound on' : 'Sound off'}
-            onClick={() => void toggleSound()}
-            disabled={soundPending}
-          >
-            {soundOn ? <SoundOnIcon size={17} /> : <SoundOffIcon size={17} />}
-            <span className="nav__sound-label" aria-hidden="true">
-              {soundOn ? 'Sound' : 'Muted'}
+          <div className="nav__sound-wrap">
+            <button
+              type="button"
+              className="nav__sound"
+              data-on={soundEnabled ? 'true' : 'false'}
+              data-playing={soundPlaying ? 'true' : 'false'}
+              aria-pressed={soundEnabled}
+              aria-label={soundAria}
+              aria-describedby="nav-sound-tooltip"
+              data-sound-toggle="true"
+              onClick={() => void toggleSound()}
+            >
+              <span className="nav__sound-icon" aria-hidden="true">
+                {soundEnabled ? <SoundOnIcon size={16} /> : <SoundOffIcon size={16} />}
+              </span>
+              <span className="nav__sound-label">{soundLabel}</span>
+            </button>
+            <span className="nav__tooltip" role="tooltip" id="nav-sound-tooltip">
+              {soundHint}
             </span>
-          </button>
+          </div>
+
           <a
-            className="nav__ghost"
+            className="nav__icon-btn"
             href={LINKS.repo}
             target="_blank"
             rel="noreferrer"
             aria-label="Tavryne Code on GitHub"
+            title="GitHub"
           >
             <GitHubIcon size={18} />
           </a>
-          <a
-            className="btn btn--primary btn--sm nav__cta"
-            href={downloadHref}
-            aria-label={downloadLabel}
-          >
+
+          <a className="nav__download" href={downloadHref} aria-label={downloadLabel}>
             <DownloadIcon size={15} />
-            <span className="nav__cta-text">{downloadLabel}</span>
+            <span className="nav__download-text">{downloadLabel}</span>
+            <span className="nav__download-short">Download</span>
           </a>
+
           <button
             className="nav__menu"
             type="button"
             aria-expanded={open}
             aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
             onClick={() => setOpen((value) => !value)}
           >
             {open ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
-            <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
           </button>
         </div>
       </div>
@@ -266,29 +332,63 @@ export function Nav() {
       <span ref={progressRef} className="nav__progress" aria-hidden="true" />
 
       <div className="nav__mobile" id="mobile-menu" hidden={!open}>
-        <nav className="nav__mobile-inner" aria-label="Mobile">
-          {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
-              {link.label}
-              <ArrowUpRight size={18} />
+        <div className="nav__mobile-inner">
+          <div className="nav__mobile-head">
+            <p className="nav__mobile-eyebrow">Menu</p>
+            <p className="nav__mobile-sub">Navigate the site or adjust ambience.</p>
+          </div>
+
+          <nav className="nav__mobile-links" aria-label="Mobile">
+            {NAV_LINKS.map((link, index) => (
+              <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+                <span className="nav__mobile-index">0{index + 1}</span>
+                <span className="nav__mobile-link-label">{link.label}</span>
+                <ArrowUpRight size={18} className="nav__mobile-arrow" />
+              </a>
+            ))}
+          </nav>
+
+          <div className="nav__mobile-panel">
+            <div className="nav__mobile-setting">
+              <div className="nav__mobile-setting-copy">
+                <span className="nav__mobile-setting-label">Forest ambience</span>
+                <span className="nav__mobile-setting-note">{soundHint}</span>
+              </div>
+              <button
+                type="button"
+                className="nav__sound nav__sound--mobile"
+                data-on={soundEnabled ? 'true' : 'false'}
+                data-playing={soundPlaying ? 'true' : 'false'}
+                aria-pressed={soundEnabled}
+                aria-label={soundAria}
+                data-sound-toggle="true"
+                onClick={() => void toggleSound()}
+              >
+                <span className="nav__sound-icon" aria-hidden="true">
+                  {soundEnabled ? <SoundOnIcon size={16} /> : <SoundOffIcon size={16} />}
+                </span>
+                <span className="nav__sound-label">{soundEnabled ? 'On' : 'Off'}</span>
+              </button>
+            </div>
+
+            <a
+              className="nav__mobile-secondary"
+              href={LINKS.repo}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setOpen(false)}
+            >
+              <span className="nav__mobile-secondary-icon" aria-hidden="true">
+                <GitHubIcon size={18} />
+              </span>
+              <span className="nav__mobile-secondary-copy">
+                <span className="nav__mobile-secondary-label">GitHub</span>
+                <span className="nav__mobile-secondary-note">Source, releases, and issues</span>
+              </span>
+              <ArrowUpRight size={16} className="nav__mobile-arrow" />
             </a>
-          ))}
-          <a href={LINKS.repo} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
-            GitHub
-            <ArrowUpRight size={18} />
-          </a>
-          <button
-            type="button"
-            className="nav__sound nav__sound--mobile"
-            data-on={soundOn ? 'true' : 'false'}
-            aria-pressed={soundOn}
-            aria-label={soundOn ? 'Mute forest ambience' : 'Play forest ambience'}
-            onClick={() => void toggleSound()}
-            disabled={soundPending}
-          >
-            {soundOn ? <SoundOnIcon size={17} /> : <SoundOffIcon size={17} />}
-            <span>{soundOn ? 'Forest ambience on' : 'Forest ambience off'}</span>
-          </button>
+          </div>
+
           <a
             className="btn btn--primary nav__mobile-cta"
             href={downloadHref}
@@ -297,11 +397,28 @@ export function Nav() {
             <DownloadIcon size={17} />
             {downloadLabel}
           </a>
+
           <p className="nav__mobile-meta">
-            {release.tag} <span>·</span> Windows, macOS, Linux <span>·</span> GPL-3.0
+            <span>{release.tag}</span>
+            <span className="nav__mobile-meta-dot" aria-hidden="true" />
+            <span>Windows, macOS, Linux</span>
+            <span className="nav__mobile-meta-dot" aria-hidden="true" />
+            <span>GPL-3.0</span>
           </p>
-        </nav>
+        </div>
       </div>
+
+      {/* Site ambience audio: tied to the website (not a separate external player UI). */}
+      <audio
+        ref={audioRef}
+        className="nav__audio"
+        src={AMBIENCE_SRC}
+        loop
+        preload="auto"
+        playsInline
+        aria-hidden="true"
+        tabIndex={-1}
+      />
     </header>
   )
 }
