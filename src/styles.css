@@ -145,7 +145,7 @@ body {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(14, 12, 10, 0.18) 0%, rgba(14, 12, 10, 0.06) 14%, rgba(14, 12, 10, 0.02) 38%, rgba(14, 12, 10, 0.08) 72%, rgba(14, 12, 10, 0.26) 100%);
+    linear-gradient(180deg, rgba(14, 12, 10, 0.16) 0%, rgba(14, 12, 10, 0.04) 14%, rgba(14, 12, 10, 0.01) 40%, rgba(14, 12, 10, 0.06) 74%, rgba(14, 12, 10, 0.24) 100%);
 }
 
 .autumn-loader {
@@ -254,8 +254,8 @@ body {
   pointer-events: none;
   /* Localized readability wash only; keep the autumn frame visible. */
   background:
-    linear-gradient(90deg, rgba(16, 14, 12, 0.18) 0%, rgba(16, 14, 12, 0.08) 28%, rgba(16, 14, 12, 0.0) 58%),
-    linear-gradient(180deg, rgba(16, 14, 12, 0.08) 0%, rgba(16, 14, 12, 0.0) 18%, rgba(16, 14, 12, 0.0) 78%, rgba(16, 14, 12, 0.12) 100%);
+    linear-gradient(90deg, rgba(16, 14, 12, 0.12) 0%, rgba(16, 14, 12, 0.05) 26%, rgba(16, 14, 12, 0.0) 54%),
+    linear-gradient(180deg, rgba(16, 14, 12, 0.06) 0%, rgba(16, 14, 12, 0.0) 18%, rgba(16, 14, 12, 0.0) 80%, rgba(16, 14, 12, 0.10) 100%);
 }
 
 .section > .shell {
@@ -733,9 +733,9 @@ pre {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(55% 48% at 28% 24%, rgba(10, 9, 8, 0.3), transparent 72%),
-    linear-gradient(90deg, rgba(10, 9, 8, 0.18) 0%, rgba(10, 9, 8, 0.06) 38%, rgba(10, 9, 8, 0.0) 68%),
-    linear-gradient(180deg, rgba(10, 9, 8, 0.14) 0%, rgba(10, 9, 8, 0.0) 30%, rgba(10, 9, 8, 0.06) 100%);
+    radial-gradient(48% 42% at 24% 26%, rgba(10, 9, 8, 0.22), transparent 74%),
+    linear-gradient(90deg, rgba(10, 9, 8, 0.14) 0%, rgba(10, 9, 8, 0.04) 34%, rgba(10, 9, 8, 0.0) 62%),
+    linear-gradient(180deg, rgba(10, 9, 8, 0.10) 0%, rgba(10, 9, 8, 0.0) 28%, rgba(10, 9, 8, 0.04) 100%);
   pointer-events: none;
 }
 
@@ -929,8 +929,8 @@ pre {
 @media (max-width: 820px) {
   .autumn-sequence__scrim {
     background:
-      linear-gradient(180deg, rgba(16, 14, 12, 0.34) 0%, rgba(16, 14, 12, 0.18) 16%, rgba(16, 14, 12, 0.16) 42%, rgba(16, 14, 12, 0.28) 72%, rgba(16, 14, 12, 0.48) 100%),
-      radial-gradient(80% 55% at 50% 16%, rgba(16, 14, 12, 0.04), rgba(16, 14, 12, 0.22));
+      linear-gradient(180deg, rgba(16, 14, 12, 0.28) 0%, rgba(16, 14, 12, 0.14) 16%, rgba(16, 14, 12, 0.12) 42%, rgba(16, 14, 12, 0.22) 72%, rgba(16, 14, 12, 0.40) 100%),
+      radial-gradient(80% 55% at 50% 16%, rgba(16, 14, 12, 0.02), rgba(16, 14, 12, 0.16));
   }
   .autumn-loader__inner {
     width: min(420px, calc(100vw - 2 * var(--gutter)));
