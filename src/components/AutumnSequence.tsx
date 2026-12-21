@@ -119,7 +119,9 @@ export function AutumnSequence() {
       const decoded = new Set<number>()
       const failed = new Set<number>()
       const queued = new Set<number>()
-      const deferredQueue: number[] = []
+      const urgentQueue: number[] = []
+      const backgroundQueue: number[] = []
+      const inFlight = new Map<number, HTMLImageElement>()
 
       let settledInitial = 0
       let initialReady = false
@@ -137,19 +139,20 @@ export function AutumnSequence() {
       let lenis: any
       let removeTicker: (() => void) | undefined
       let removeLenisScroll: (() => void) | undefined
-      let lastPreloadFrame = -999
-      let lastPreloadDir = 1
+      let lastDirectionPreloadFrame = -999
+      let lastDirectionPreloadDir = 1
       let lastPruneFrame = 1
+      let backgroundCursor = 0
 
       const mobile = isMobileViewport()
       // More parallelism during warmup for fast scrolls into not-yet-visited sections.
-      let maxConcurrent = mobile ? 6 : 10
-      const NEAR_WINDOW_BEHIND = mobile ? 24 : 48
-      const NEAR_WINDOW_AHEAD = mobile ? 96 : 180
-      const DECODE_RADIUS = mobile ? 28 : 56
+      let maxConcurrent = mobile ? 8 : 12
+      const AHEAD_PRELOAD = mobile ? 110 : 190
+      const BEHIND_PRELOAD = mobile ? 44 : 80
+      const URGENT_AHEAD = mobile ? 36 : 64
+      const URGENT_BEHIND = mobile ? 10 : 20
       const MAX_CACHE = mobile ? 260 : 460
-      const PROTECTED_WINDOW = mobile ? 90 : 160
-      const URGENT_RADIUS = mobile ? 14 : 24
+      const PROTECTED_WINDOW = mobile ? 110 : 180
       const reduced = prefersReducedMotion()
 
       const updateLoaderUi = (pct: number) => {
@@ -164,10 +167,10 @@ export function AutumnSequence() {
         initialReady = true
         setReady(true)
         if (loaderRef.current) loaderRef.current.setAttribute('data-ready', 'true')
-        // Keep higher concurrency a bit longer so fast scrolls don't outrun decoding.
+        // Keep higher concurrency a bit longer so fast scrolls don't outrun loading.
         window.setTimeout(() => {
-          maxConcurrent = mobile ? 4 : 6
-        }, 4000)
+          maxConcurrent = mobile ? 5 : 7
+        }, 5000)
         if (!reduced) startBackgroundLoad()
       }
 
@@ -221,11 +224,11 @@ export function AutumnSequence() {
         if (isFrameReady(target)) return target
 
         // Prefer the closest frame behind movement (continuous), then ahead.
+        // Scan the full sequence so fast jumps never "freeze" on a stale frame.
         const backStep = scrollDirection >= 0 ? -1 : 1
         const forwardStep = -backStep
-        const maxDistance = 140
 
-        for (let distance = 1; distance <= maxDistance; distance += 1) {
+        for (let distance = 1; distance < TOTAL_FRAMES; distance += 1) {
           const primary = target + backStep * distance
           if (primary >= 1 && primary <= TOTAL_FRAMES && isFrameReady(primary)) return primary
           const secondary = target + forwardStep * distance
@@ -252,8 +255,14 @@ export function AutumnSequence() {
         }
 
         // Exact frame not ready: request it, keep showing closest available frame, retry on rAF.
-        requestFrame(frame, 'high')
-        requestUrgentWindow(frame)
+        // On fast jumps into unloaded areas, cancel stale far-away in-flight requests so the
+        // browser connection budget is used for frames around the new target.
+        if (Math.abs(frame - drawnFrame) > 24) {
+          cancelStaleInFlight(frame, true)
+        }
+        requestFrame(frame)
+        buildUrgentQueue(frame)
+        pumpLoads()
 
         const fallback = findBestRenderableFrame(frame)
         if (fallback != null && fallback !== frame) {
@@ -264,6 +273,19 @@ export function AutumnSequence() {
         scheduleDraw()
       }
 
+      const maybeDrawIfUseful = (index: number) => {
+        if (index === desiredFrame) {
+          scheduleDraw()
+          return
+        }
+        // If target isn't ready, a closer newly-loaded frame can reduce perceived freeze.
+        if (!isFrameReady(desiredFrame)) {
+          const dLoaded = Math.abs(index - desiredFrame)
+          const dDrawn = Math.abs(drawnFrame - desiredFrame)
+          if (dLoaded <= dDrawn) scheduleDraw()
+        }
+      }
+
       const decodeImage = (index: number, img: HTMLImageElement) => {
         if (decoded.has(index) || !img.decode) return
         // Decode ahead of draw to avoid main-thread decode stalls during scroll.
@@ -272,17 +294,11 @@ export function AutumnSequence() {
           .then(() => {
             if (destroyed) return
             decoded.add(index)
-            // If this frame is (or became) the desired frame, draw immediately on next rAF.
-            if (index === desiredFrame) scheduleDraw()
+            maybeDrawIfUseful(index)
           })
           .catch(() => {
             /* decode failure is non-fatal; browser can still render */
           })
-      }
-
-      const maybeDrawIfCurrent = (index: number) => {
-        // Only react if the loaded frame is what we currently want (latest scroll position).
-        if (index === desiredFrame) scheduleDraw()
       }
 
       let settledReadyFrames = 0
@@ -296,30 +312,121 @@ export function AutumnSequence() {
           // Reveal early once the top/hero range is ready so frame 1+ can track scroll immediately.
           if (settledReadyFrames >= READY_FRAMES) markReady()
         }
-        // If we revealed early (or user fast-scrolled), keep trying to draw the latest frame.
-        if (initialReady && Math.abs(index - desiredFrame) <= 32) {
+        // If user fast-scrolled into unloaded territory, keep trying the latest frame.
+        if (!isFrameReady(desiredFrame) && Math.abs(index - desiredFrame) <= 40) {
           scheduleDraw()
         }
       }
 
-      const enqueueFrame = (index: number, priority: 'high' | 'low' = 'low') => {
-        if (destroyed) return
-        if (index < 1 || index > TOTAL_FRAMES) return
-        if (requested.has(index) || failed.has(index) || queued.has(index)) return
-        queued.add(index)
-        // High-priority items go to the front for fast scroll responsiveness.
-        if (priority === 'high') deferredQueue.unshift(index)
-        else deferredQueue.push(index)
+      const canQueueFrame = (index: number) => {
+        return (
+          index >= 1 &&
+          index <= TOTAL_FRAMES &&
+          !requested.has(index) &&
+          !failed.has(index) &&
+          !queued.has(index)
+        )
       }
 
-      const pumpDeferred = () => {
+      const canQueueUrgentFrame = (index: number) => {
+        return (
+          index >= 1 &&
+          index <= TOTAL_FRAMES &&
+          !requested.has(index) &&
+          !failed.has(index)
+        )
+      }
+
+      const enqueueUrgent = (index: number) => {
+        if (!canQueueUrgentFrame(index)) return
+        // May already be in background queue; urgent queue gets priority.
+        if (!queued.has(index)) queued.add(index)
+        urgentQueue.push(index)
+      }
+
+      const clearUrgentQueue = () => {
+        // Drop stale pending urgent entries so fast scroll can reprioritize.
+        for (const index of urgentQueue) queued.delete(index)
+        urgentQueue.length = 0
+      }
+
+      const clearBackgroundQueue = () => {
+        for (let i = backgroundCursor; i < backgroundQueue.length; i += 1) {
+          const index = backgroundQueue[i]
+          if (index != null) queued.delete(index)
+        }
+        backgroundQueue.length = 0
+        backgroundCursor = 0
+      }
+
+      const cancelStaleInFlight = (frame: number, force = false) => {
+        if (inFlight.size === 0) return
+        const keepRadius = mobile ? 96 : 160
+        const minActiveToCancel = force ? 2 : Math.max(3, Math.floor(maxConcurrent * 0.75))
+        if (activeLoads < minActiveToCancel) return
+
+        const lo = Math.min(frame, drawnFrame)
+        const hi = Math.max(frame, drawnFrame)
+
+        for (const [index, img] of inFlight) {
+          const distanceToTarget = Math.abs(index - frame)
+          if (distanceToTarget <= keepRadius) continue
+          // Keep frames on the path between current drawn frame and target (useful during fast scroll).
+          if (index >= lo - 8 && index <= hi + 8) continue
+
+          // Free connection slots for frames near the new scroll target.
+          img.onload = null
+          img.onerror = null
+          try {
+            img.src = ''
+          } catch {
+            /* ignore */
+          }
+          if (images[index] === img) images[index] = undefined
+          inFlight.delete(index)
+          requested.delete(index)
+          queued.delete(index)
+          activeLoads = Math.max(0, activeLoads - 1)
+        }
+      }
+
+      const pumpLoads = () => {
         if (destroyed) return
-        while (activeLoads < maxConcurrent && deferredQueue.length > 0) {
-          const index = deferredQueue.shift()
+        while (activeLoads < maxConcurrent && urgentQueue.length > 0) {
+          const index = urgentQueue.shift()
           if (index == null) break
           queued.delete(index)
           if (requested.has(index) || failed.has(index)) continue
           requestFrameNow(index)
+        }
+        while (activeLoads < maxConcurrent && backgroundQueue.length > 0) {
+          const index = backgroundQueue[backgroundCursor++]
+          if (index == null) {
+            backgroundQueue.length = 0
+            backgroundCursor = 0
+            break
+          }
+          queued.delete(index)
+          if (requested.has(index) || failed.has(index)) continue
+          requestFrameNow(index)
+        }
+
+        // If we ran out of background work, rebuild around the latest target.
+        if (
+          initialReady &&
+          activeLoads < maxConcurrent &&
+          urgentQueue.length === 0 &&
+          backgroundCursor >= backgroundQueue.length
+        ) {
+          // Rebuild lazily only when there's capacity to use it.
+          buildBackgroundQueue(desiredFrame)
+          while (activeLoads < maxConcurrent && backgroundQueue.length > 0 && backgroundCursor < backgroundQueue.length) {
+            const index = backgroundQueue[backgroundCursor++]
+            if (index == null) break
+            queued.delete(index)
+            if (requested.has(index) || failed.has(index)) continue
+            requestFrameNow(index)
+          }
         }
       }
 
@@ -336,106 +443,126 @@ export function AutumnSequence() {
         // fetchPriority is supported by modern browsers; safe to set.
         try {
           ;(img as HTMLImageElement & { fetchPriority?: string }).fetchPriority =
-            Math.abs(index - desiredFrame) <= URGENT_RADIUS ? 'high' : 'low'
+            Math.abs(index - desiredFrame) <= URGENT_AHEAD ? 'high' : 'low'
         } catch {
           /* ignore */
         }
         images[index] = img
+        inFlight.set(index, img)
 
         img.onload = () => {
           if (destroyed) return
           activeLoads -= 1
+          inFlight.delete(index)
           failed.delete(index)
-          // Decode near the latest desired frame (direction-aware) to prevent scroll stalls.
-          if (Math.abs(index - desiredFrame) <= DECODE_RADIUS) {
+          maybeDrawIfUseful(index)
+          // Decode near the latest desired frame to prevent scroll stalls.
+          if (Math.abs(index - desiredFrame) <= URGENT_AHEAD + 12) {
             decodeImage(index, img)
           }
-          maybeDrawIfCurrent(index)
           onImageSettled(index)
-          pumpDeferred()
-          pumpQueue()
+          pumpLoads()
         }
 
         img.onerror = () => {
           if (destroyed) return
           activeLoads -= 1
+          inFlight.delete(index)
           failed.add(index)
           requested.delete(index)
           // Count as settled so initial loading can't hang on a broken frame.
           onImageSettled(index)
-          pumpDeferred()
-          pumpQueue()
+          pumpLoads()
         }
 
         img.src = frameUrl(index)
       }
 
-      const requestFrame = (index: number, priority: 'high' | 'low' = 'low') => {
+      const requestFrame = (index: number) => {
         if (destroyed) return
         if (index < 1 || index > TOTAL_FRAMES) return
-        if (requested.has(index) || failed.has(index) || queued.has(index)) return
+        if (requested.has(index) || failed.has(index)) return
         if (activeLoads >= maxConcurrent) {
-          // Queue instead of dropping so initial/background preloads actually happen.
-          enqueueFrame(index, priority)
+          enqueueUrgent(index)
           return
         }
-        // Start immediately.
-        queued.delete(index)
         requestFrameNow(index)
       }
 
-      const backgroundQueue: number[] = []
-      let backgroundCursor = 0
+      const buildUrgentQueue = (frame: number) => {
+        // Rebuild urgent queue for the latest target so fast scrolls don't get stuck behind stale loads.
+        clearUrgentQueue()
 
-      const buildBackgroundQueue = () => {
-        backgroundQueue.length = 0
-        // Prioritize frames near the current frame, biased to scroll direction.
-        const nearStart = clamp(desiredFrame - NEAR_WINDOW_BEHIND, 1, TOTAL_FRAMES)
-        const nearEnd = clamp(desiredFrame + NEAR_WINDOW_AHEAD, 1, TOTAL_FRAMES)
-        const seen = new Set<number>()
+        const dir = scrollDirection >= 0 ? 1 : -1
+        const push = (i: number) => {
+          if (!canQueueFrame(i)) return
+          queued.add(i)
+          urgentQueue.push(i)
+        }
+
+        // Exact target first.
+        push(frame)
+        // Immediate neighborhood around target (both sides) to avoid single-frame gaps.
+        for (let i = 1; i <= 8; i += 1) {
+          push(frame + dir * i)
+          push(frame - dir * i)
+        }
+        // Prioritize frames in scroll direction.
+        for (let i = 9; i <= URGENT_AHEAD; i += 1) push(frame + dir * i)
+        // Small trailing buffer for quick reversals.
+        for (let i = 9; i <= URGENT_BEHIND; i += 1) push(frame - dir * i)
+
+        if (initialReady) pumpLoads()
+      }
+
+      const buildBackgroundQueue = (frame: number) => {
+        clearBackgroundQueue()
+        // Keep queued markers for urgent items; background will just skip duplicates.
+        const dir = scrollDirection >= 0 ? 1 : -1
+        const aheadLimit = clamp(frame + dir * AHEAD_PRELOAD, 1, TOTAL_FRAMES)
+        const behindLimit = clamp(frame - dir * BEHIND_PRELOAD, 1, TOTAL_FRAMES)
 
         const push = (i: number) => {
-          if (i < 1 || i > TOTAL_FRAMES) return
-          if (seen.has(i) || requested.has(i) || failed.has(i) || queued.has(i)) return
-          seen.add(i)
+          if (!canQueueFrame(i)) return
+          queued.add(i)
           backgroundQueue.push(i)
         }
 
-        const dir = scrollDirection >= 0 ? 1 : -1
-        const forwardEnd = dir > 0 ? nearEnd : nearStart
-        const backwardEnd = dir > 0 ? nearStart : nearEnd
+        // Directional buffer around current frame.
+        for (let i = frame; dir > 0 ? i <= aheadLimit : i >= aheadLimit; i += dir) push(i)
+        for (let i = frame - dir; dir > 0 ? i >= behindLimit : i <= behindLimit; i -= dir) push(i)
 
-        for (let i = desiredFrame; dir > 0 ? i <= forwardEnd : i >= forwardEnd; i += dir) push(i)
-        for (let i = desiredFrame - dir; dir > 0 ? i >= backwardEnd : i <= backwardEnd; i -= dir) push(i)
-
-        // Sparse pass across the whole sequence so fast jumps have nearby frames.
-        for (let i = 1; i <= TOTAL_FRAMES; i += 8) push(i)
-        // Fill remaining frames progressively.
+        // Sparse pass across the whole sequence so far jumps have nearby frames.
+        for (let i = 1; i <= TOTAL_FRAMES; i += 6) push(i)
+        // Fill the remaining frames progressively.
         for (let i = 1; i <= TOTAL_FRAMES; i += 1) push(i)
-        backgroundCursor = 0
       }
 
-      const pumpQueue = () => {
-        if (destroyed || !initialReady) return
-        pumpDeferred()
-        if (activeLoads >= maxConcurrent) return
-
-        // Rebuild queue occasionally to keep it centered around current frame.
-        if (backgroundQueue.length === 0 || backgroundCursor >= backgroundQueue.length) {
-          buildBackgroundQueue()
+      const scheduleDirectionalPreload = (frame: number) => {
+        // Avoid heavy preload work on every tiny scroll update.
+        if (
+          frame === lastDirectionPreloadFrame &&
+          scrollDirection === lastDirectionPreloadDir
+        ) {
+          return
         }
-
-        while (activeLoads < maxConcurrent && backgroundCursor < backgroundQueue.length) {
-          const next = backgroundQueue[backgroundCursor++]
-          if (next == null) break
-          if (requested.has(next) || failed.has(next) || queued.has(next)) continue
-          requestFrame(next, 'low')
+        if (
+          Math.abs(frame - lastDirectionPreloadFrame) < 4 &&
+          scrollDirection === lastDirectionPreloadDir
+        ) {
+          return
         }
+        lastDirectionPreloadFrame = frame
+        lastDirectionPreloadDir = scrollDirection
+
+        buildBackgroundQueue(frame)
+        pruneCache(frame)
+        if (initialReady) pumpLoads()
       }
 
       const pruneCache = (frame: number) => {
         // Keep a rolling window in memory to avoid unbounded growth on long sessions.
-        if (Math.abs(frame - lastPruneFrame) < 12) return
+        if (Math.abs(frame - lastPruneFrame) < 16) return
         lastPruneFrame = frame
 
         const protectedStart = clamp(frame - PROTECTED_WINDOW, 1, TOTAL_FRAMES)
@@ -464,61 +591,16 @@ export function AutumnSequence() {
         }
       }
 
-      const requestUrgentWindow = (frame: number) => {
-        // Minimal urgent work during scroll: target + immediate neighborhood.
-        const dir = scrollDirection >= 0 ? 1 : -1
-        const start = clamp(frame - 6, 1, TOTAL_FRAMES)
-        const end = clamp(frame + 6, 1, TOTAL_FRAMES)
-
-        if (!requested.has(frame) && !queued.has(frame) && !failed.has(frame)) {
-          requestFrame(frame, 'high')
-        }
-        for (let i = frame + dir; dir > 0 ? i <= end : i >= start; i += dir) {
-          if (!requested.has(i) && !queued.has(i) && !failed.has(i)) requestFrame(i, 'high')
-        }
-        for (let i = frame - dir; dir > 0 ? i >= start : i <= end; i -= dir) {
-          if (!requested.has(i) && !queued.has(i) && !failed.has(i)) requestFrame(i, 'high')
-        }
-      }
-
-      const scheduleDirectionalPreload = (frame: number) => {
-        // Avoid heavy preload work on every tiny scroll update.
-        if (frame === lastPreloadFrame && scrollDirection === lastPreloadDir) return
-        if (Math.abs(frame - lastPreloadFrame) < 4 && scrollDirection === lastPreloadDir) return
-        lastPreloadFrame = frame
-        lastPreloadDir = scrollDirection
-
-        const dir = scrollDirection >= 0 ? 1 : -1
-        const aheadLimit = clamp(frame + dir * NEAR_WINDOW_AHEAD, 1, TOTAL_FRAMES)
-        const behindLimit = clamp(frame - dir * NEAR_WINDOW_BEHIND, 1, TOTAL_FRAMES)
-
-        // Prioritize frames in the direction the user is scrolling.
-        for (let i = frame; dir > 0 ? i <= aheadLimit : i >= aheadLimit; i += dir) {
-          if (requested.has(i) || queued.has(i) || failed.has(i)) continue
-          const distance = Math.abs(i - frame)
-          enqueueFrame(i, distance <= URGENT_RADIUS ? 'high' : 'low')
-        }
-        // Keep a smaller trailing buffer for quick reversals.
-        for (let i = frame - dir; dir > 0 ? i >= behindLimit : i <= behindLimit; i -= dir) {
-          if (requested.has(i) || queued.has(i) || failed.has(i)) continue
-          enqueueFrame(i, 'low')
-        }
-
-        pruneCache(frame)
-        if (initialReady) pumpQueue()
-      }
-
       const startBackgroundLoad = () => {
         if (backgroundStarted || destroyed) return
         backgroundStarted = true
-        buildBackgroundQueue()
-        pumpQueue()
+        scheduleDirectionalPreload(desiredFrame)
       }
 
       // Initial preload: prioritize the first hero frames so top-scroll responds immediately,
       // then continue loading the full initial window in the background.
       updateLoaderUi(0)
-      requestFrame(1, 'high')
+      requestFrame(1)
 
       if (reduced) {
         // Static fallback: no scroll-driven animation, no need to preload sequence.
@@ -528,12 +610,8 @@ export function AutumnSequence() {
         markReady()
       } else {
         // Hero range first (fixes "top frames feel stuck" while sequence is still warming up).
-        for (let i = 2; i <= READY_FRAMES; i += 1) {
-          requestFrame(i, 'high')
-        }
-        for (let i = READY_FRAMES + 1; i <= INITIAL_FRAMES; i += 1) {
-          requestFrame(i, i <= 120 ? 'high' : 'low')
-        }
+        for (let i = 2; i <= READY_FRAMES; i += 1) requestFrame(i)
+        for (let i = READY_FRAMES + 1; i <= INITIAL_FRAMES; i += 1) requestFrame(i)
       }
 
       // Fallback: don't block forever if some images fail/hang.
@@ -550,11 +628,17 @@ export function AutumnSequence() {
 
         // Direct 0-1 -> 1-768 mapping (spec).
         const nextFrame = frameFromProgress(p)
+        if (nextFrame === desiredFrame && isFrameReady(nextFrame) && drawnFrame === nextFrame) {
+          return
+        }
         desiredFrame = nextFrame
         currentFrame = nextFrame
 
         // Keep a small urgent buffer around the target for fast scrolls.
-        requestUrgentWindow(nextFrame)
+        if (!isFrameReady(nextFrame)) {
+          cancelStaleInFlight(nextFrame, Math.abs(nextFrame - drawnFrame) > 36)
+        }
+        buildUrgentQueue(nextFrame)
         scheduleDirectionalPreload(nextFrame)
 
         // Draw immediately when the exact target frame is already available.
@@ -596,7 +680,7 @@ export function AutumnSequence() {
         // Lenis smooth scrolling + GSAP ScrollTrigger: scroll-driven (no autoplay).
         // Lenis interpolates wheel/touch scroll on GSAP's rAF ticker (smooth at display refresh).
         lenis = new Lenis({
-          duration: mobile ? 0.9 : 1.05,
+          duration: mobile ? 0.8 : 0.95,
           smoothWheel: true,
           syncTouch: false,
           wheelMultiplier: 1,
@@ -625,11 +709,12 @@ export function AutumnSequence() {
         // The canvas is fixed behind existing sections (no separate demo page),
         // so progress across the real site maps directly to the frame sequence.
         // No autoplay and no time-based frame advancement.
+        // Small scrub smooths wheel jitter while keeping fast scroll responsive.
         trigger = ScrollTrigger.create({
           trigger: document.documentElement,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: true,
+          scrub: 0.12,
           invalidateOnRefresh: true,
           onUpdate: (self: { progress: number }) => {
             syncToProgress(self.progress)
@@ -642,7 +727,7 @@ export function AutumnSequence() {
         const initialFrame = frameFromProgress(initialProgress)
         desiredFrame = initialFrame
         currentFrame = initialFrame
-        requestUrgentWindow(initialFrame)
+        buildUrgentQueue(initialFrame)
         scheduleDirectionalPreload(initialFrame)
         scheduleDraw()
 
@@ -676,7 +761,7 @@ export function AutumnSequence() {
           if (img) {
             img.onload = null
             img.onerror = null
-            img.src = ''
+            // Don't clear src for in-flight/loaded images aggressively; dropping refs is enough.
           }
           images[i] = undefined
         }
@@ -684,7 +769,8 @@ export function AutumnSequence() {
         queued.clear()
         decoded.clear()
         failed.clear()
-        deferredQueue.length = 0
+        inFlight.clear()
+        urgentQueue.length = 0
         backgroundQueue.length = 0
       }
     })()
