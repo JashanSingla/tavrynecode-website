@@ -123,6 +123,9 @@ export function AutumnSequence() {
       let initialReady = false
       let currentFrame = 1
       let drawnFrame = 0
+      let desiredFrame = 1
+      let lastProgress = 0
+      let scrollDirection = 1
       let rafId = 0
       let pendingDraw = false
       let activeLoads = 0
@@ -134,11 +137,14 @@ export function AutumnSequence() {
       let removeLenisScroll: (() => void) | undefined
 
       const mobile = isMobileViewport()
-      const MAX_CONCURRENT = mobile ? 4 : 6
-      const NEAR_WINDOW_BEHIND = mobile ? 16 : 24
-      const NEAR_WINDOW_AHEAD = mobile ? 40 : 72
-      const MAX_CACHE = mobile ? 180 : 260
-      const PROTECTED_WINDOW = mobile ? 48 : 72
+      // More parallelism during warmup for fast scrolls into not-yet-visited sections.
+      let maxConcurrent = mobile ? 6 : 10
+      const NEAR_WINDOW_BEHIND = mobile ? 36 : 72
+      const NEAR_WINDOW_AHEAD = mobile ? 110 : 220
+      const DECODE_RADIUS = mobile ? 28 : 56
+      const MAX_CACHE = mobile ? 240 : 420
+      const PROTECTED_WINDOW = mobile ? 72 : 140
+      const PRELOAD_RADIUS = mobile ? 90 : 170
       const reduced = prefersReducedMotion()
 
       const updateLoaderUi = (pct: number) => {
@@ -153,6 +159,10 @@ export function AutumnSequence() {
         initialReady = true
         setReady(true)
         if (loaderRef.current) loaderRef.current.setAttribute('data-ready', 'true')
+        // Keep higher concurrency a bit longer so fast scrolls don't outrun decoding.
+        window.setTimeout(() => {
+          maxConcurrent = mobile ? 4 : 6
+        }, 2500)
         if (!reduced) startBackgroundLoad()
       }
 
@@ -167,7 +177,8 @@ export function AutumnSequence() {
         rafId = window.requestAnimationFrame(() => {
           pendingDraw = false
           rafId = 0
-          drawFrame(currentFrame)
+          // Draw the latest requested frame (coalesces rapid scroll updates).
+          drawFrame(desiredFrame)
         })
       }
 
@@ -186,52 +197,73 @@ export function AutumnSequence() {
         context.imageSmoothingQuality = 'high'
       }
 
-      const drawFrame = (frame: number) => {
-        if (destroyed) return
-        const img = images[frame]
-        if (!img || !img.complete || img.naturalWidth === 0) {
-          // If the target frame isn't ready, draw the nearest loaded frame.
-          const fallback = findNearestLoaded(frame)
-          if (fallback == null) return
-          const fallbackImg = images[fallback]
-          if (!fallbackImg) return
-          setCanvasSize()
-          drawCover(context, fallbackImg, canvas.width, canvas.height)
-          drawnFrame = fallback
-          return
-        }
-        if (drawnFrame === frame && canvas.width > 0 && canvas.height > 0) return
-        setCanvasSize()
-        drawCover(context, img, canvas.width, canvas.height)
-        drawnFrame = frame
+      const isFrameReady = (index: number) => {
+        const img = images[index]
+        return !!img && img.complete && img.naturalWidth > 0
       }
 
-      const findNearestLoaded = (target: number): number | null => {
-        if (images[target]?.complete && images[target]?.naturalWidth) return target
-        for (let distance = 1; distance < TOTAL_FRAMES; distance++) {
-          const before = target - distance
-          if (before >= 1) {
-            const img = images[before]
-            if (img?.complete && img.naturalWidth) return before
-          }
-          const after = target + distance
-          if (after <= TOTAL_FRAMES) {
-            const img = images[after]
-            if (img?.complete && img.naturalWidth) return after
-          }
+      const drawImageFrame = (index: number) => {
+        const img = images[index]
+        if (!img || !img.complete || !img.naturalWidth) return false
+        if (drawnFrame === index && canvas.width > 0 && canvas.height > 0) return true
+        setCanvasSize()
+        drawCover(context, img, canvas.width, canvas.height)
+        drawnFrame = index
+        return true
+      }
+
+      const findBestRenderableFrame = (target: number): number | null => {
+        if (isFrameReady(target)) return target
+
+        // Prefer the closest frame in the direction we came from (keeps motion continuous),
+        // then fall back to the closest frame in the travel direction.
+        const backStep = scrollDirection >= 0 ? -1 : 1
+        const forwardStep = -backStep
+        const maxDistance = 96
+
+        for (let distance = 1; distance <= maxDistance; distance += 1) {
+          const primary = target + backStep * distance
+          if (primary >= 1 && primary <= TOTAL_FRAMES && isFrameReady(primary)) return primary
+          const secondary = target + forwardStep * distance
+          if (secondary >= 1 && secondary <= TOTAL_FRAMES && isFrameReady(secondary)) return secondary
         }
+
+        // If nothing nearby, keep the last rendered frame rather than jumping far away.
+        if (isFrameReady(drawnFrame)) return drawnFrame
+        if (isFrameReady(currentFrame)) return currentFrame
         return null
       }
 
+      const drawFrame = (frame: number) => {
+        if (destroyed) return
+
+        // Fast path: exact frame is ready.
+        if (drawImageFrame(frame)) return
+
+        // Exact frame not ready: request it, keep showing closest available frame, retry on rAF.
+        requestFrame(frame, 'high')
+        ensureNearWindow(frame)
+
+        const fallback = findBestRenderableFrame(frame)
+        if (fallback != null && fallback !== frame) {
+          drawImageFrame(fallback)
+        }
+
+        // Retry until the latest desired frame can be drawn (coalesced by rAF).
+        scheduleDraw()
+      }
+
+
       const decodeImage = (index: number, img: HTMLImageElement) => {
         if (decoded.has(index) || !img.decode) return
-        // Decode to reduce first-draw jank. Safe to ignore failures.
+        // Decode ahead of draw to avoid main-thread decode stalls during scroll.
         void img
           .decode()
           .then(() => {
             if (destroyed) return
             decoded.add(index)
-            if (index === currentFrame) scheduleDraw()
+            // If this frame is (or became) the desired frame, draw immediately on next rAF.
+            if (index === desiredFrame) scheduleDraw()
           })
           .catch(() => {
             /* decode failure is non-fatal; browser can still render */
@@ -239,7 +271,8 @@ export function AutumnSequence() {
       }
 
       const maybeDrawIfCurrent = (index: number) => {
-        if (index === currentFrame) scheduleDraw()
+        // Only react if the loaded frame is what we currently want (latest scroll position).
+        if (index === desiredFrame) scheduleDraw()
       }
 
       let settledReadyFrames = 0
@@ -253,6 +286,10 @@ export function AutumnSequence() {
           // Reveal early once the top/hero range is ready so frame 1+ can track scroll immediately.
           if (settledReadyFrames >= READY_FRAMES) markReady()
         }
+        // If we revealed early (or user fast-scrolled), keep trying to draw the latest frame.
+        if (initialReady && Math.abs(index - desiredFrame) <= 24) {
+          scheduleDraw()
+        }
       }
 
       const deferredQueue: Array<{ index: number; priority: 'high' | 'low' }> = []
@@ -260,8 +297,27 @@ export function AutumnSequence() {
 
       const pumpDeferred = () => {
         if (destroyed) return
+        // Prioritize frames closest to the current desired frame and in scroll direction.
+        if (deferredQueue.length > 1) {
+          const dir = scrollDirection >= 0 ? 1 : -1
+          deferredQueue.sort((a, b) => {
+            const da = a.index - desiredFrame
+            const db = b.index - desiredFrame
+            const aDir = da === 0 ? 0 : (da > 0 ? 1 : -1)
+            const bDir = db === 0 ? 0 : (db > 0 ? 1 : -1)
+            const aAhead = aDir === dir ? 0 : 1
+            const bAhead = bDir === dir ? 0 : 1
+            if (aAhead !== bAhead) return aAhead - bAhead
+            const ad = Math.abs(da)
+            const bd = Math.abs(db)
+            if (ad !== bd) return ad - bd
+            if (a.priority !== b.priority) return a.priority === 'high' ? -1 : 1
+            return 0
+          })
+        }
+
         // Drain deferred requests first (includes initial preload frames).
-        for (let i = 0; i < deferredQueue.length && activeLoads < MAX_CONCURRENT; ) {
+        for (let i = 0; i < deferredQueue.length && activeLoads < maxConcurrent; ) {
           const item = deferredQueue[i]
           if (!item || requested.has(item.index) || failed.has(item.index)) {
             queued.delete(item?.index ?? -1)
@@ -297,8 +353,8 @@ export function AutumnSequence() {
           if (destroyed) return
           activeLoads -= 1
           failed.delete(index)
-          // Decode only near the active frame to limit memory/CPU pressure.
-          if (Math.abs(index - currentFrame) <= NEAR_WINDOW_AHEAD) {
+          // Decode near the latest desired frame (direction-aware) to prevent scroll stalls.
+          if (Math.abs(index - desiredFrame) <= DECODE_RADIUS) {
             decodeImage(index, img)
           }
           maybeDrawIfCurrent(index)
@@ -325,7 +381,7 @@ export function AutumnSequence() {
         if (destroyed) return
         if (index < 1 || index > TOTAL_FRAMES) return
         if (requested.has(index) || failed.has(index) || queued.has(index)) return
-        if (activeLoads >= MAX_CONCURRENT) {
+        if (activeLoads >= maxConcurrent) {
           // Queue instead of dropping so initial/background preloads actually happen.
           queued.add(index)
           deferredQueue.push({ index, priority })
@@ -339,9 +395,9 @@ export function AutumnSequence() {
 
       const buildBackgroundQueue = () => {
         backgroundQueue.length = 0
-        // Prioritize frames near the current frame, then fill the rest in order.
-        const nearStart = clamp(currentFrame - NEAR_WINDOW_BEHIND, 1, TOTAL_FRAMES)
-        const nearEnd = clamp(currentFrame + NEAR_WINDOW_AHEAD, 1, TOTAL_FRAMES)
+        // Prioritize frames near the current frame, biased to scroll direction.
+        const nearStart = clamp(desiredFrame - NEAR_WINDOW_BEHIND, 1, TOTAL_FRAMES)
+        const nearEnd = clamp(desiredFrame + NEAR_WINDOW_AHEAD, 1, TOTAL_FRAMES)
         const seen = new Set<number>()
 
         const push = (i: number) => {
@@ -351,30 +407,35 @@ export function AutumnSequence() {
           backgroundQueue.push(i)
         }
 
-        for (let i = currentFrame; i <= nearEnd; i += 1) push(i)
-        for (let i = currentFrame - 1; i >= nearStart; i -= 1) push(i)
+        const dir = scrollDirection >= 0 ? 1 : -1
+        const forwardEnd = dir > 0 ? nearEnd : nearStart
+        const backwardEnd = dir > 0 ? nearStart : nearEnd
+
+        for (let i = desiredFrame; dir > 0 ? i <= forwardEnd : i >= forwardEnd; i += dir) push(i)
+        for (let i = desiredFrame - dir; dir > 0 ? i >= backwardEnd : i <= backwardEnd; i -= dir) push(i)
+
+        // Fill the rest of the sequence progressively.
         for (let i = INITIAL_FRAMES + 1; i <= TOTAL_FRAMES; i += 1) push(i)
-        // Also include any early frames that failed or were skipped.
         for (let i = 1; i <= INITIAL_FRAMES; i += 1) push(i)
         backgroundCursor = 0
       }
 
       const pumpQueue = () => {
         if (destroyed || !initialReady) return
-        if (activeLoads >= MAX_CONCURRENT) return
         pumpDeferred()
-        if (activeLoads >= MAX_CONCURRENT) return
+        if (activeLoads >= maxConcurrent) return
 
         // Rebuild queue occasionally to keep it centered around current frame.
         if (backgroundQueue.length === 0 || backgroundCursor >= backgroundQueue.length) {
           buildBackgroundQueue()
         }
 
-        while (activeLoads < MAX_CONCURRENT && backgroundCursor < backgroundQueue.length) {
+        while (activeLoads < maxConcurrent && backgroundCursor < backgroundQueue.length) {
           const next = backgroundQueue[backgroundCursor++]
           if (next == null) break
           if (requested.has(next) || failed.has(next) || queued.has(next)) continue
-          requestFrame(next, 'low')
+          const distance = Math.abs(next - desiredFrame)
+          requestFrame(next, distance <= 24 ? 'high' : 'low')
         }
       }
 
@@ -407,15 +468,46 @@ export function AutumnSequence() {
       }
 
       const ensureNearWindow = (frame: number) => {
-        const start = clamp(frame - NEAR_WINDOW_BEHIND, 1, TOTAL_FRAMES)
-        const end = clamp(frame + NEAR_WINDOW_AHEAD, 1, TOTAL_FRAMES)
-        // Prioritize the active frame and a small forward window.
-        for (let i = frame; i <= end; i += 1) {
-          if (!requested.has(i)) requestFrame(i, i <= frame + 12 ? 'high' : 'low')
+        // Bias preloading in the current scroll direction so fast scrolls don't outrun decode.
+        const dir = scrollDirection >= 0 ? 1 : -1
+        const ahead = dir > 0
+          ? { from: frame, to: clamp(frame + PRELOAD_RADIUS, 1, TOTAL_FRAMES) }
+          : { from: frame, to: clamp(frame - PRELOAD_RADIUS, 1, TOTAL_FRAMES) }
+        const behind = dir > 0
+          ? { from: frame - 1, to: clamp(frame - Math.floor(PRELOAD_RADIUS * 0.45), 1, TOTAL_FRAMES) }
+          : { from: frame + 1, to: clamp(frame + Math.floor(PRELOAD_RADIUS * 0.45), 1, TOTAL_FRAMES) }
+
+        const enqueueRange = (from: number, to: number, step: number) => {
+          for (let i = from; step > 0 ? i <= to : i >= to; i += step) {
+            if (requested.has(i) || queued.has(i) || failed.has(i)) continue
+            const distance = Math.abs(i - frame)
+            requestFrame(i, distance <= 20 ? 'high' : 'low')
+          }
         }
-        for (let i = frame - 1; i >= start; i -= 1) {
-          if (!requested.has(i)) requestFrame(i, 'low')
+
+        // Ahead first (direction of travel), then a smaller trailing buffer.
+        enqueueRange(ahead.from, ahead.to, dir)
+        enqueueRange(behind.from, behind.to, -dir)
+
+        // Also ensure the immediate neighborhood is requested even around direction flips.
+        const localStart = clamp(frame - 12, 1, TOTAL_FRAMES)
+        const localEnd = clamp(frame + 12, 1, TOTAL_FRAMES)
+        for (let i = localStart; i <= localEnd; i += 1) {
+          if (!requested.has(i) && !queued.has(i) && !failed.has(i)) requestFrame(i, 'high')
         }
+
+        // During fast movement, reprioritize pending loads toward the new target.
+        if (deferredQueue.length > 1) {
+          deferredQueue.sort((a, b) => {
+            const da = a.index - frame
+            const db = b.index - frame
+            const aAhead = (da === 0 || (da > 0 === dir > 0)) ? 0 : 1
+            const bAhead = (db === 0 || (db > 0 === dir > 0)) ? 0 : 1
+            if (aAhead !== bAhead) return aAhead - bAhead
+            return Math.abs(da) - Math.abs(db)
+          })
+        }
+
         pruneCache(frame)
         if (initialReady) pumpQueue()
       }
@@ -453,6 +545,25 @@ export function AutumnSequence() {
         if (!initialReady) markReady()
       }, 12000)
 
+      const syncToProgress = (progress: number) => {
+        const p = clamp(progress, 0, 1)
+        const delta = p - lastProgress
+        if (delta > 0.00001) scrollDirection = 1
+        else if (delta < -0.00001) scrollDirection = -1
+        lastProgress = p
+
+        // Direct 0-1 -> 1-768 mapping (spec).
+        const nextFrame = frameFromProgress(p)
+        desiredFrame = nextFrame
+        ensureNearWindow(nextFrame)
+
+        // Draw immediately when the exact target frame is already available.
+        if (drawImageFrame(nextFrame)) return
+
+        // Otherwise keep last frame visible and retry on rAF until the latest target is ready.
+        scheduleDraw()
+      }
+
       let removeLoadRefresh: (() => void) | undefined
       let resizeRaf = 0
       const onResize = () => {
@@ -463,7 +574,12 @@ export function AutumnSequence() {
           drawnFrame = 0
           if (lenis) lenis.resize()
           if (trigger) trigger.refresh()
-          scheduleDraw()
+          // Re-sync to current scroll position after layout changes.
+          if (trigger) {
+            syncToProgress(trigger.progress ?? 0)
+          } else {
+            scheduleDraw()
+          }
         })
       }
 
@@ -504,6 +620,7 @@ export function AutumnSequence() {
           gsap.ticker.remove(ticker)
         }
 
+
         // One ScrollTrigger scrub tied to full-page scroll progress.
         // The canvas is fixed behind existing sections (no separate demo page),
         // so progress across the real site maps directly to the frame sequence.
@@ -515,18 +632,15 @@ export function AutumnSequence() {
           scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self: { progress: number }) => {
-            // Direct 0-1 -> 1-768 mapping (spec).
-            const nextFrame = frameFromProgress(self.progress)
-            if (nextFrame === currentFrame) return
-            currentFrame = nextFrame
-            ensureNearWindow(nextFrame)
-            // Redraw only when the calculated frame changes, via rAF.
-            scheduleDraw()
+            syncToProgress(self.progress)
           },
         })
 
         // Render the initial frame for the current scroll position.
-        const initialFrame = frameFromProgress(trigger.progress || 0)
+        const initialProgress = trigger.progress || 0
+        lastProgress = initialProgress
+        const initialFrame = frameFromProgress(initialProgress)
+        desiredFrame = initialFrame
         currentFrame = initialFrame
         ensureNearWindow(initialFrame)
         scheduleDraw()
@@ -536,13 +650,7 @@ export function AutumnSequence() {
           if (destroyed) return
           if (lenis) lenis.resize()
           ScrollTrigger.refresh()
-          const syncedFrame = frameFromProgress(trigger?.progress ?? 0)
-          if (syncedFrame !== currentFrame) {
-            currentFrame = syncedFrame
-            ensureNearWindow(syncedFrame)
-          }
-          drawnFrame = 0
-          scheduleDraw()
+          syncToProgress(trigger?.progress ?? 0)
         }
 
         const onLoad = () => refreshAndSync()
