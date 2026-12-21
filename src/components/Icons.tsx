@@ -275,3 +275,23 @@ export function ExternalLinkIcon(props: SVGProps<SVGSVGElement> & { size?: numbe
     </svg>
   )
 }
+
+export function SoundOnIcon({ size = 18, className }: IconProps) {
+  return (
+    <Icon size={size} className={className}>
+      <path d="M4 9v6h3.2L12 19V5L7.2 9H4Z" fill="currentColor" stroke="none" />
+      <path d="M16 9.5a3.5 3.5 0 0 1 0 5" />
+      <path d="M19 7a7 7 0 0 1 0 10" />
+    </Icon>
+  )
+}
+
+export function SoundOffIcon({ size = 18, className }: IconProps) {
+  return (
+    <Icon size={size} className={className}>
+      <path d="M4 9v6h3.2L12 19V5L7.2 9H4Z" fill="currentColor" stroke="none" />
+      <path d="m16 9 5 5" />
+      <path d="m21 9-5 5" />
+    </Icon>
+  )
+}
