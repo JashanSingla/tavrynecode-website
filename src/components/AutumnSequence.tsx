@@ -240,6 +240,13 @@ export function AutumnSequence() {
         // Fast path: exact frame is ready.
         if (drawImageFrame(frame)) return
 
+        // If this exact frame failed to load, fall back to nearest renderable frame.
+        if (failed.has(frame)) {
+          const fallback = findBestRenderableFrame(frame)
+          if (fallback != null) drawImageFrame(fallback)
+          return
+        }
+
         // Exact frame not ready: request it, keep showing closest available frame, retry on rAF.
         requestFrame(frame, 'high')
         ensureNearWindow(frame)
