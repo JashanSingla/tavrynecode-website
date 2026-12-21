@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 const TOTAL_FRAMES = 768
 const INITIAL_FRAMES = 150
+const READY_FRAMES = 36
 const FRAME_PATH = '/frames/autumn/frame_'
 const FRAME_EXT = '.jpg'
 
@@ -95,12 +96,16 @@ export function AutumnSequence() {
     let cleanup = () => {}
 
     void (async () => {
-      const gsapModule = await import('gsap')
-      const stModule = await import('gsap/ScrollTrigger')
+      const [gsapModule, stModule, lenisModule] = await Promise.all([
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+        import('lenis'),
+      ])
       if (destroyed) return
 
       const gsap = (gsapModule as any).gsap ?? (gsapModule as any).default
       const ScrollTrigger = (stModule as any).ScrollTrigger ?? (stModule as any).default
+      const Lenis = (lenisModule as any).default ?? (lenisModule as any).Lenis
       gsap.registerPlugin(ScrollTrigger)
 
       const context = canvas.getContext('2d', { alpha: false })
@@ -123,7 +128,10 @@ export function AutumnSequence() {
       let activeLoads = 0
       let backgroundStarted = false
       let readyTimeout = 0
-      let trigger: InstanceType<typeof ScrollTrigger> | undefined
+      let trigger: any
+      let lenis: any
+      let removeTicker: (() => void) | undefined
+      let removeLenisScroll: (() => void) | undefined
 
       const mobile = isMobileViewport()
       const MAX_CONCURRENT = mobile ? 4 : 6
@@ -131,6 +139,7 @@ export function AutumnSequence() {
       const NEAR_WINDOW_AHEAD = mobile ? 40 : 72
       const MAX_CACHE = mobile ? 180 : 260
       const PROTECTED_WINDOW = mobile ? 48 : 72
+      const reduced = prefersReducedMotion()
 
       const updateLoaderUi = (pct: number) => {
         const clampedPct = clamp(pct, 0, 100)
@@ -142,7 +151,6 @@ export function AutumnSequence() {
       const markReady = () => {
         if (initialReady || destroyed) return
         initialReady = true
-        updateLoaderUi(100)
         setReady(true)
         if (loaderRef.current) loaderRef.current.setAttribute('data-ready', 'true')
         if (!reduced) startBackgroundLoad()
@@ -234,11 +242,16 @@ export function AutumnSequence() {
         if (index === currentFrame) scheduleDraw()
       }
 
+      let settledReadyFrames = 0
       const onImageSettled = (index: number) => {
         if (index <= INITIAL_FRAMES) {
           settledInitial += 1
           if (!initialReady) updateLoadPercent()
-          if (settledInitial >= INITIAL_FRAMES) markReady()
+        }
+        if (index <= READY_FRAMES) {
+          settledReadyFrames += 1
+          // Reveal early once the top/hero range is ready so frame 1+ can track scroll immediately.
+          if (settledReadyFrames >= READY_FRAMES) markReady()
         }
       }
 
@@ -414,21 +427,24 @@ export function AutumnSequence() {
         pumpQueue()
       }
 
-      const reduced = prefersReducedMotion()
-
-      // Initial preload: first 150 frames (or just frame 1 for reduced motion).
-      // Request frame 1 first so it can render immediately.
+      // Initial preload: prioritize the first hero frames so top-scroll responds immediately,
+      // then continue loading the full initial window in the background.
       updateLoaderUi(0)
       requestFrame(1, 'high')
 
       if (reduced) {
         // Static fallback: no scroll-driven animation, no need to preload sequence.
         settledInitial = INITIAL_FRAMES - 1
+        settledReadyFrames = READY_FRAMES
         updateLoaderUi(100)
         markReady()
       } else {
-        for (let i = 2; i <= INITIAL_FRAMES; i += 1) {
-          requestFrame(i, i <= 24 ? 'high' : 'low')
+        // Hero range first (fixes "top frames feel stuck" while sequence is still warming up).
+        for (let i = 2; i <= READY_FRAMES; i += 1) {
+          requestFrame(i, 'high')
+        }
+        for (let i = READY_FRAMES + 1; i <= INITIAL_FRAMES; i += 1) {
+          requestFrame(i, i <= 120 ? 'high' : 'low')
         }
       }
 
@@ -437,6 +453,7 @@ export function AutumnSequence() {
         if (!initialReady) markReady()
       }, 12000)
 
+      let removeLoadRefresh: (() => void) | undefined
       let resizeRaf = 0
       const onResize = () => {
         if (resizeRaf) return
@@ -444,6 +461,7 @@ export function AutumnSequence() {
           resizeRaf = 0
           // Resize only affects rendering, not frame selection.
           drawnFrame = 0
+          if (lenis) lenis.resize()
           if (trigger) trigger.refresh()
           scheduleDraw()
         })
@@ -458,6 +476,34 @@ export function AutumnSequence() {
         scheduleDraw()
         // Still reveal once initial frames are ready (or timeout).
       } else {
+        // Lenis smooth scrolling + GSAP ScrollTrigger: scroll-driven (no autoplay).
+        // Lenis interpolates wheel/touch scroll on GSAP's rAF ticker (smooth at display refresh).
+        lenis = new Lenis({
+          duration: mobile ? 0.95 : 1.1,
+          smoothWheel: true,
+          syncTouch: false,
+          wheelMultiplier: 1,
+          touchMultiplier: 1,
+        })
+
+        // Keep ScrollTrigger in sync with Lenis' smooth scroll position.
+        const onLenisScroll = () => ScrollTrigger.update()
+        lenis.on('scroll', onLenisScroll)
+        removeLenisScroll = () => {
+          lenis.off('scroll', onLenisScroll)
+        }
+
+        // Drive Lenis from GSAP ticker (requestAnimationFrame-based).
+        const ticker = (time: number) => {
+          lenis.raf(time * 1000)
+        }
+        gsap.ticker.add(ticker)
+        // Keep animation timing stable under frame drops.
+        gsap.ticker.lagSmoothing(0)
+        removeTicker = () => {
+          gsap.ticker.remove(ticker)
+        }
+
         // One ScrollTrigger scrub tied to full-page scroll progress.
         // The canvas is fixed behind existing sections (no separate demo page),
         // so progress across the real site maps directly to the frame sequence.
@@ -465,7 +511,7 @@ export function AutumnSequence() {
         trigger = ScrollTrigger.create({
           trigger: document.documentElement,
           start: 'top top',
-          end: 'max',
+          end: 'bottom bottom',
           scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self: { progress: number }) => {
@@ -484,14 +530,37 @@ export function AutumnSequence() {
         currentFrame = initialFrame
         ensureNearWindow(initialFrame)
         scheduleDraw()
+
+        // Ensure ScrollTrigger measurements are accurate after layout settles.
+        const refreshAndSync = () => {
+          if (destroyed) return
+          if (lenis) lenis.resize()
+          ScrollTrigger.refresh()
+          const syncedFrame = frameFromProgress(trigger?.progress ?? 0)
+          if (syncedFrame !== currentFrame) {
+            currentFrame = syncedFrame
+            ensureNearWindow(syncedFrame)
+          }
+          drawnFrame = 0
+          scheduleDraw()
+        }
+
+        const onLoad = () => refreshAndSync()
+        window.addEventListener('load', onLoad, { once: true })
+        removeLoadRefresh = () => window.removeEventListener('load', onLoad)
+        window.requestAnimationFrame(refreshAndSync)
       }
 
       cleanup = () => {
         window.clearTimeout(readyTimeout)
         window.removeEventListener('resize', onResize)
+        if (removeLoadRefresh) removeLoadRefresh()
         if (resizeRaf) window.cancelAnimationFrame(resizeRaf)
         if (rafId) window.cancelAnimationFrame(rafId)
+        if (removeLenisScroll) removeLenisScroll()
+        if (removeTicker) removeTicker()
         if (trigger) trigger.kill()
+        if (lenis) lenis.destroy()
         // Clear image callbacks to release references.
         for (let i = 1; i <= TOTAL_FRAMES; i += 1) {
           const img = images[i]

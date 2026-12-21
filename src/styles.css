@@ -86,8 +86,21 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
 
 body {
@@ -150,29 +163,28 @@ body {
 
 .autumn-loader {
   position: fixed;
-  inset: 0;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 120;
-  display: grid;
-  place-items: end center;
-  padding: 24px var(--gutter) clamp(28px, 6vw, 56px);
-  background:
-    linear-gradient(180deg, rgba(18, 16, 14, 0.08) 0%, rgba(18, 16, 14, 0.2) 45%, rgba(18, 16, 14, 0.72) 100%),
-    url('/frames/autumn/frame_0001.jpg') center / cover no-repeat #14110f;
-  transition: opacity 560ms var(--ease-out), visibility 560ms var(--ease-out);
+  transform: translateX(-50%);
+  padding: 0;
+  pointer-events: none;
+  transition: opacity 420ms var(--ease-out), visibility 420ms var(--ease-out), transform 420ms var(--ease-out);
 }
 
 .autumn-loader[data-ready='true'] {
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
+  transform: translateX(-50%) translateY(10px);
 }
 
 .autumn-loader__inner {
-  width: min(420px, calc(100vw - 2 * var(--gutter)));
-  padding: 14px 16px 16px;
-  border: 1px solid rgba(239, 240, 241, 0.12);
-  border-radius: 4px;
-  background: rgba(24, 25, 27, 0.72);
+  width: min(360px, calc(100vw - 2 * var(--gutter)));
+  padding: 12px 14px 14px;
+  border: 1px solid rgba(239, 240, 241, 0.14);
+  border-radius: 6px;
+  background: rgba(24, 25, 27, 0.78);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
 }
 
 .autumn-loader__eyebrow {
